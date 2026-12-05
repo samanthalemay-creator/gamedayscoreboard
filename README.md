@@ -1,31 +1,25 @@
 # GameDay Scoreboard
 
-An installable sideline scoreboard for soccer and lacrosse.
+An installable shared soccer scoreboard for family sideline use.
 
-## Current starter build
-- Responsive scoreboard and game clock
-- Soccer / lacrosse setup
-- Team names and player roster
-- Scoring timeline with undo
+## Current features
+- Soccer scoreboard with count-up clock and half controls
+- Home and away team names
+- Season name and reusable season roster
+- Season goal totals for each assigned player
+- Scoring timeline with undo and team-specific goal correction
 - Completed game history
-- Installable PWA shell and offline caching
-- Local preview saves to the current device
+- Firebase sign-in and shared Firestore game/season records
+- Installable PWA for iPhone and Android
 
-## Important: live sharing is not configured yet
-The current starter saves to browser storage on one device. To sync between two phones, this app needs a Firebase project (Authentication + Cloud Firestore) and security rules. Push notifications will require Firebase Cloud Messaging and notification permissions. Do not put private service-account keys in this repository.
+## Shared setup
+Both family members sign in with their own account and use the same private game/season code. Keep that code for the whole season so the roster and player goal totals remain together. Use **New game** between matches to reset the score and clock while retaining the season roster and season totals.
 
-## Publish with GitHub Pages
-1. Open **Settings → Pages**.
-2. Under Build and deployment, choose **Deploy from a branch**.
-3. Select **main** and **/(root)**, then Save.
-4. Wait for GitHub Pages to publish the site.
-
-The app URL will be:
-https://samanthalemay-creator.github.io/gamedayscoreboard/
+## Firebase
+Firebase Authentication (Email/Password) and Cloud Firestore are used for shared access. After changing `firestore.rules` in this repository, publish the matching rules in Firebase Console → Firestore Database → Rules. The rules permit signed-in users to read and update game and season documents. Do not put private service-account keys in this repository.
 
 ## Install
 - iPhone: open the published URL in Safari, tap Share, then **Add to Home Screen**.
 - Android: open the published URL in Chrome and choose **Install app** or **Add to Home screen**.
 
-## Next build step
-Configure Firebase so both parents can sign in and open the same shared game code. Add Firestore realtime listeners, then add push notifications.
+Published app: https://samanthalemay-creator.github.io/gamedayscoreboard/
