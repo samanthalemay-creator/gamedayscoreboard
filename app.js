@@ -15,7 +15,7 @@ const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
 let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false;
 const $ = (id) => document.getElementById(id);
-const state = { sport:"soccer", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, roster:[], events:[], history:[], finished:false };
+const state = { sport:"soccer", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false };
 let tick = null;
 const storeKey = "gameday-scoreboard-preview-v1";
 function save(){
@@ -60,7 +60,7 @@ async function joinSharedGame(){
        const wasRunning=state.running;
        Object.assign(state,remote); delete state.updatedAt;
        applyingRemote=false; render();
-       if(state.running && !tick){tick=setInterval(()=>{state.elapsed++;render();save();},1000);}
+       if(state.running && !tick){tick=setInterval(render,250);}
        if(!state.running && tick){clearInterval(tick);tick=null;}
      }
    },e=>toast("Live sync error: "+e.message));
@@ -92,11 +92,12 @@ onAuthStateChanged(auth,user=>{
 function toast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
 function ordinal(n){return n===1?"1st":n===2?"2nd":n===3?"3rd":n+"th";}
 function periodName(){ return state.periodCount===2?(state.period===1?"1st Half":"2nd Half"):ordinal(state.period)+" Period"; }
+function elapsedNow(){ return state.running && state.clockStartedAt ? state.elapsed + Math.max(0,Math.floor((Date.now()-state.clockStartedAt)/1000)) : state.elapsed; }
 function render(){
   $("homeDisplay").textContent=state.home; $("awayDisplay").textContent=state.away;
   $("homeScore").textContent=state.scores.home; $("awayScore").textContent=state.scores.away;
   $("periodDisplay").textContent=periodName(); $("periodCountDisplay").textContent="Period "+state.period+" of "+state.periodCount;
-  $("clock").textContent=String(Math.floor(state.elapsed/60)).padStart(2,"0")+":"+String(state.elapsed%60).padStart(2,"0");
+  $("clock").textContent=String(Math.floor(elapsedNow()/60)).padStart(2,"0")+":"+String(elapsedNow()%60).padStart(2,"0");
   $("clockState").textContent=state.running?"Clock is running":"Clock is paused";
   $("clockToggle").textContent=state.running?"Ⅱ Pause clock":"▶ Start clock";
   ["home","away"].forEach(team=>{
@@ -111,12 +112,12 @@ function render(){
   $("historyList").innerHTML=state.history.length?[...state.history].reverse().map(h=>'<div class="history-item"><div><b>'+escapeHtml(h.home)+' vs '+escapeHtml(h.away)+'</b><div class="history-date">'+escapeHtml(h.date)+'</div></div><div class="history-score">'+h.homeScore+' – '+h.awayScore+'</div></div>').join(""):'<p class="empty">Completed games will show up here.</p>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function stopClock(){state.running=false;if(tick){clearInterval(tick);tick=null;}}
+function stopClock(){if(state.running)state.elapsed=elapsedNow();state.running=false;state.clockStartedAt=null;if(tick){clearInterval(tick);tick=null;}}
 function resetClock(){stopClock();state.elapsed=0;render();save();}
 function openGame(){
  state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";state.home=$("homeName").value.trim()||"Home Team";state.away=$("awayName").value.trim()||"Away Team";
  state.periodCount=Math.max(1,Math.min(8,Number($("periodCount").value)||2));
- state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.events=[];state.roster=[...state.seasonRoster];state.finished=false;stopClock();
+ state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.clockStartedAt=null;state.events=[];state.roster=[...state.seasonRoster];state.finished=false;stopClock();
  $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();saveSeason();
 }
 
@@ -129,7 +130,7 @@ function addScore(team){
  const points=1;state.scores[team]+=points;
  state.events.push({team,player,points,period:periodName(),time:$("clock").textContent});if(player)state.seasonStats[player]=(state.seasonStats[player]||0)+1;render();saveSeason();
 }
-$("clockToggle").addEventListener("click",()=>{if(state.running){stopClock();}else{state.running=true;tick=setInterval(()=>{state.elapsed++;render();save();},1000);}render();save();});
+$("clockToggle").addEventListener("click",()=>{if(state.running){stopClock();}else{state.running=true;state.clockStartedAt=Date.now();if(tick)clearInterval(tick);tick=setInterval(render,250);}render();save();});
 $("clockReset").addEventListener("click",resetClock);
 $("nextPeriod").addEventListener("click",()=>{stopClock();if(state.period<state.periodCount){state.period++;resetClock();}else toast("This is the final period.");render();save();});
 $("prevPeriod").addEventListener("click",()=>{stopClock();if(state.period>1){state.period--;resetClock();}render();save();});
