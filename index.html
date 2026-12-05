@@ -22,6 +22,16 @@
       <p class="subhead">A shared sideline scoreboard for soccer and lacrosse.</p>
     </section>
 
+    <section class="panel" id="authPanel">
+      <div class="section-heading"><div><p class="eyebrow">FAMILY ACCESS</p><h2>Connect your scoreboard</h2></div></div>
+      <p class="small-note" id="authStatus">Sign in or create an account to share games</p>
+      <div class="team-grid">
+        <label>EMAIL<input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label>PASSWORD<input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      </div>
+      <div class="button-row"><button class="primary" id="signIn">Sign in</button><button class="quiet" id="createAccount">Create account</button><button class="quiet hidden" id="signOut">Sign out</button></div>
+      <p class="small-note">Create your account, then your husband can create his own. Use the same game code on both phones.</p>
+    </section>
     <section class="panel setup-panel" id="setupPanel">
       <div class="section-heading"><div><p class="eyebrow">GET STARTED</p><h2>Set up your game</h2></div><span class="step">01 / GAME</span></div>
       <div class="sport-picker" role="group" aria-label="Choose sport">
@@ -35,7 +45,7 @@
       <div class="team-grid compact">
         <label>HALVES / PERIODS<input id="periodCount" type="number" min="1" max="8" value="2"></label>
       </div>
-      <label class="full">SHARED GAME CODE <span class="hint">Use the same code on both phones</span><input id="gameCode" maxlength="24" value="LEMAY-GAME" autocomplete="off"></label>
+      <label class="full">SHARED GAME CODE <span class="hint">Use the same code on both phones</span><input id="gameCode" maxlength="24" value="LEMAY-SIDELINE-2026" autocomplete="off"></label>
       <div class="button-row"><button class="primary" id="startGame">Open scoreboard <span>→</span></button><button class="quiet" id="resetGame">Reset</button></div>
       <p class="small-note" id="setupNote">Preview mode saves on this device. Connect Firebase to turn on live sharing between phones.</p>
     </section>
