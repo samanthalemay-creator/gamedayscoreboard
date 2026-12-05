@@ -46,9 +46,9 @@ async function joinSharedGame(){
    seasonRef=doc(db,"seasons",raw);
    const seasonSnap=await getDoc(seasonRef);
    if(seasonSnap.exists()){
-     const seasonData=seasonSnap.data();state.seasonName=seasonData.seasonName||state.seasonName;state.seasonRoster=seasonData.seasonRoster||[];state.seasonStats=seasonData.seasonStats||{};
+     const seasonData=seasonSnap.data();state.seasonName=seasonData.seasonName||state.seasonName;state.seasonRoster=(seasonData.seasonRoster||[]).map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));state.seasonStats=seasonData.seasonStats||{};
    }else{
-     state.seasonName=$("seasonName").value.trim()||"Soccer Season";state.seasonRoster=[...state.roster];
+     state.seasonName=$("seasonName").value.trim()||"Soccer Season";state.seasonRoster=state.roster.map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));state.roster=[...state.seasonRoster];
      await setDoc(seasonRef,{seasonName:state.seasonName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }
    $("seasonName").value=state.seasonName;if(!state.roster.length)state.roster=[...state.seasonRoster];render();
@@ -117,7 +117,7 @@ function openGame(){
  state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";state.home=$("homeName").value.trim()||"Home Team";state.away=$("awayName").value.trim()||"Away Team";
  state.periodCount=Math.max(1,Math.min(8,Number($("periodCount").value)||2));
  state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.events=[];state.roster=[...state.seasonRoster];state.finished=false;stopClock();
- $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();save();
+ $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();saveSeason();
 }
 
 $("startGame").addEventListener("click",async()=>{ const button=$("startGame"); button.disabled=true; button.textContent="Connecting…"; try { await joinSharedGame(); } finally { button.disabled=false; button.innerHTML="Open scoreboard <span>→</span>"; }});
