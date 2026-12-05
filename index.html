@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101d35">
+  <meta name="description" content="A shared live scoreboard for soccer and lacrosse.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>GameDay Scoreboard</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">G</span><span>GameDay <b>Scoreboard</b></span></a>
+    <div class="connection" id="connection"><i></i><span>Local preview</span></div>
+  </header>
+  <main class="shell">
+    <section class="welcome">
+      <p class="eyebrow">YOUR GAME. YOUR PEOPLE. ONE SCOREBOARD.</p>
+      <h1>Make every moment<br><em>count.</em></h1>
+      <p class="subhead">A shared sideline scoreboard for soccer and lacrosse.</p>
+    </section>
+
+    <section class="panel setup-panel" id="setupPanel">
+      <div class="section-heading"><div><p class="eyebrow">GET STARTED</p><h2>Set up your game</h2></div><span class="step">01 / GAME</span></div>
+      <div class="sport-picker" role="group" aria-label="Choose sport">
+        <button class="sport active" data-sport="soccer"><span>⚽</span> Soccer</button>
+        <button class="sport" data-sport="lacrosse"><span>🥍</span> Lacrosse</button>
+      </div>
+      <div class="team-grid">
+        <label>HOME TEAM<input id="homeName" maxlength="32" value="Home Team" placeholder="Home team"></label>
+        <label>AWAY TEAM<input id="awayName" maxlength="32" value="Away Team" placeholder="Away team"></label>
+      </div>
+      <div class="team-grid compact">
+        <label>GAME LENGTH (MIN)<input id="periodLength" type="number" min="1" max="60" value="25"></label>
+        <label>PERIODS<input id="periodCount" type="number" min="1" max="8" value="2"></label>
+      </div>
+      <label class="full">SHARED GAME CODE <span class="hint">Use the same code on both phones</span><input id="gameCode" maxlength="24" value="LEMAY-GAME" autocomplete="off"></label>
+      <div class="button-row"><button class="primary" id="startGame">Open scoreboard <span>→</span></button><button class="quiet" id="resetGame">Reset</button></div>
+      <p class="small-note" id="setupNote">Preview mode saves on this device. Connect Firebase to turn on live sharing between phones.</p>
+    </section>
+
+    <section class="panel scoreboard-panel hidden" id="scoreboardPanel">
+      <div class="live-header"><span class="live-pill"><i></i> GAME IN PROGRESS</span><button class="text-button" id="editSetup">Edit game setup</button></div>
+      <div class="scoreboard">
+        <div class="team-score"><span class="team-label">HOME</span><h2 id="homeDisplay">Home Team</h2><div class="score" id="homeScore">0</div><button class="score-button" data-team="home">＋ Add score</button></div>
+        <div class="versus"><span>VS</span><div class="divider"></div><span class="period-label" id="periodDisplay">1st Half</span></div>
+        <div class="team-score"><span class="team-label">AWAY</span><h2 id="awayDisplay">Away Team</h2><div class="score" id="awayScore">0</div><button class="score-button" data-team="away">＋ Add score</button></div>
+      </div>
+      <div class="clock-card">
+        <div><p class="eyebrow">GAME CLOCK</p><div class="clock" id="clock">25:00</div><p class="clock-state" id="clockState">Ready when you are</p></div>
+        <div class="clock-actions"><button class="primary" id="clockToggle">▶ Start clock</button><button class="quiet" id="clockReset">Reset clock</button></div>
+      </div>
+      <div class="period-actions"><button class="quiet" id="prevPeriod">← Previous</button><strong id="periodCountDisplay">Period 1 of 2</strong><button class="quiet" id="nextPeriod">Next →</button></div>
+      <div class="lower-grid">
+        <section><div class="section-heading"><div><p class="eyebrow">GAME DETAILS</p><h3>Players & roster</h3></div></div><div class="roster-add"><select id="rosterTeam"><option value="home">Home team</option><option value="away">Away team</option></select><input id="playerName" placeholder="Player name" maxlength="32"><input id="playerNumber" placeholder="#" maxlength="3" inputmode="numeric"><button class="icon-button" id="addPlayer" aria-label="Add player">＋</button></div><div id="rosterList" class="roster-list"><p class="empty">Add players to track who scores.</p></div></section>
+        <section><div class="section-heading"><div><p class="eyebrow">PLAY BY PLAY</p><h3>Scoring timeline</h3></div><button class="text-button" id="undoScore">Undo last</button></div><div id="timeline" class="timeline"><p class="empty">Scores will appear here as the game unfolds.</p></div></section>
+      </div>
+      <div class="end-row"><button class="quiet danger" id="finishGame">Finish game</button><button class="quiet" id="newGame">＋ New game</button></div>
+    </section>
+    <section class="panel history-panel"><div class="section-heading"><div><p class="eyebrow">THE SEASON SO FAR</p><h2>Game history</h2></div></div><div id="historyList" class="history-list"><p class="empty">Completed games will show up here.</p></div></section>
+    <footer>BUILT FOR THE SIDELINES <span>•</span> GAME DAY, MADE SIMPLE</footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
