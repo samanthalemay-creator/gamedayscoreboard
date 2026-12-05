@@ -8,3 +8,7 @@
 .quick-score-team select{margin:0;padding:10px 11px;font-size:12px}
 .quick-score-team .score-button{width:100%;padding:10px 8px;font-size:12px}
 @media(max-width:520px){.quick-scoring{gap:9px;padding:11px}.quick-score-team .score-button{font-size:10px;padding:10px 5px}}
+.goal-actions{display:grid;grid-template-columns:1fr 42px;gap:7px}
+.goal-actions .score-button{width:100%}
+.undo-goal{border:1px solid #e5dce9;border-radius:9px;background:#fff;color:var(--navy);font-size:23px;font-weight:700;cursor:pointer}
+.undo-goal:hover{background:#f8eff0;border-color:#d8b9bc}
