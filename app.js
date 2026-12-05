@@ -53,7 +53,10 @@ async function joinSharedGame(){
      state.seasonRoster=(seasonData.seasonRoster||[]).map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));state.seasonStats=seasonData.seasonStats||{};
      if(seasonNameEdited) await setDoc(seasonRef,{seasonName:state.seasonName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }else{
-     state.seasonName=$("seasonName").value.trim()||"Soccer Season";state.seasonRoster=state.roster.map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));state.roster=[...state.seasonRoster];
+     state.seasonName=$("seasonName").value.trim()||"Soccer Season";
+     state.seasonRoster=[];
+     state.seasonStats={};
+     state.roster=[];
      await setDoc(seasonRef,{seasonName:state.seasonName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }
    $("seasonName").value=state.seasonName;seasonNameEdited=false;if(!state.roster.length)state.roster=[...state.seasonRoster];render();
