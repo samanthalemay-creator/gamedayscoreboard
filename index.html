@@ -33,8 +33,7 @@
         <label>AWAY TEAM<input id="awayName" maxlength="32" value="Away Team" placeholder="Away team"></label>
       </div>
       <div class="team-grid compact">
-        <label>GAME LENGTH (MIN)<input id="periodLength" type="number" min="1" max="60" value="25"></label>
-        <label>PERIODS<input id="periodCount" type="number" min="1" max="8" value="2"></label>
+        <label>HALVES / PERIODS<input id="periodCount" type="number" min="1" max="8" value="2"></label>
       </div>
       <label class="full">SHARED GAME CODE <span class="hint">Use the same code on both phones</span><input id="gameCode" maxlength="24" value="LEMAY-GAME" autocomplete="off"></label>
       <div class="button-row"><button class="primary" id="startGame">Open scoreboard <span>→</span></button><button class="quiet" id="resetGame">Reset</button></div>
@@ -49,7 +48,7 @@
         <div class="team-score"><span class="team-label">AWAY</span><h2 id="awayDisplay">Away Team</h2><div class="score" id="awayScore">0</div><button class="score-button" data-team="away">＋ Add score</button></div>
       </div>
       <div class="clock-card">
-        <div><p class="eyebrow">GAME CLOCK</p><div class="clock" id="clock">25:00</div><p class="clock-state" id="clockState">Ready when you are</p></div>
+        <div><p class="eyebrow">COUNT-UP GAME CLOCK</p><div class="clock" id="clock">00:00</div><p class="clock-state" id="clockState">Ready when you are</p></div>
         <div class="clock-actions"><button class="primary" id="clockToggle">▶ Start clock</button><button class="quiet" id="clockReset">Reset clock</button></div>
       </div>
       <div class="period-actions"><button class="quiet" id="prevPeriod">← Previous</button><strong id="periodCountDisplay">Period 1 of 2</strong><button class="quiet" id="nextPeriod">Next →</button></div>
