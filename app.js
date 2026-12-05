@@ -27,7 +27,7 @@ function save(){
 function setConnection(message){ const el=$("connection"); if(el) el.querySelector("span").textContent=message; }
 async function joinSharedGame(){
  if(!currentUser){toast("Please sign in first.");return false;}
- const raw=$("gameCode").value.trim().toUpperCase().replace(/\\s+/g,"");
+ const raw=$("gameCode").value.trim().toUpperCase().replace(/\s+/g,"");
  if(raw.length<6){toast("Use a game code with at least 6 characters.");return false;}
  if(unsubscribeRoom){unsubscribeRoom();unsubscribeRoom=null;}
  roomRef=doc(db,"games",raw);
