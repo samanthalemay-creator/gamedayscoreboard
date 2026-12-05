@@ -16,3 +16,5 @@
 .season-name-field{max-width:520px;margin:0 0 18px}.season-name-field input{max-width:100%}
 
 .history-actions{display:flex;align-items:center;gap:14px}.danger-text{color:#b45b4d}.history-item .text-button{padding:5px 2px}
+
+.editable-team{outline:none;border-radius:6px;cursor:text;padding:2px 5px;min-width:40px}.editable-team:focus{background:#f7f5fa;box-shadow:0 0 0 2px var(--orange)}.editable-team:empty:before{content:'Team name';color:#a0a7b0}
