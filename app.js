@@ -123,6 +123,14 @@ $("prevPeriod").addEventListener("click",()=>{stopClock();if(state.period>1){sta
 $("addPlayer").addEventListener("click",()=>{const name=$("playerName").value.trim();if(!name){toast("Enter a player name first.");return;}state.roster.push({name,number:$("playerNumber").value.trim(),team:$("rosterTeam").value});$("playerName").value="";$("playerNumber").value="";render();save();});
 $("rosterList").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){state.roster.splice(Number(b.dataset.remove),1);render();save();}});
 $("undoScore").addEventListener("click",()=>{const e=state.events.pop();if(!e){toast("Nothing to undo.");return;}state.scores[e.team]=Math.max(0,state.scores[e.team]-e.points);render();save();toast("Last score removed.");});
+document.querySelectorAll("[data-undo-team]").forEach(b=>b.addEventListener("click",()=>removeGoal(b.dataset.undoTeam)));
+function removeGoal(team){
+ const index=state.events.map((event,i)=>({event,i})).filter(x=>x.event.team===team).map(x=>x.i).pop();
+ if(index===undefined){toast("No "+team+" goal to remove.");return;}
+ const [event]=state.events.splice(index,1);
+ state.scores[team]=Math.max(0,state.scores[team]-event.points);
+ render();save();toast("Last "+team+" goal removed.");
+}
 $("finishGame").addEventListener("click",()=>{stopClock();state.history.push({home:state.home,away:state.away,homeScore:state.scores.home,awayScore:state.scores.away,sport:state.sport,date:new Date().toLocaleDateString()});state.finished=true;save();render();toast("Final score saved to game history.");});
 $("newGame").addEventListener("click",()=>{stopClock();$("setupPanel").classList.remove("hidden");$("scoreboardPanel").classList.add("hidden");$("homeName").value=state.home;$("awayName").value=state.away;});
 try{const saved=JSON.parse(localStorage.getItem(storeKey)||"null");if(saved){Object.assign(state,saved);if(typeof saved.elapsed!=="number")state.elapsed=0;$("homeName").value=state.home;$("awayName").value=state.away;$("periodCount").value=state.periodCount;document.querySelectorAll(".sport").forEach(b=>b.classList.toggle("active",b.dataset.sport===state.sport));if(state.events||state.scores.home||state.scores.away){$("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");}render();}}catch(e){console.warn("Could not restore saved game",e);}
