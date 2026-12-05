@@ -13,7 +13,7 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
-let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false;
+let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false;
 const $ = (id) => document.getElementById(id);
 const state = { sport:"soccer", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false };
 let tick = null;
@@ -36,6 +36,7 @@ async function joinSharedGame(){
    const snap=await getDoc(roomRef);
    if(snap.exists() && !startFreshGame){
      applyingRemote=true; Object.assign(state,snap.data()); applyingRemote=false;
+     if(editingSetup){state.home=$("homeName").value.trim()||state.home;state.away=$("awayName").value.trim()||state.away;}
      $("homeName").value=state.home; $("awayName").value=state.away;
      $("periodCount").value=state.periodCount; render();
      $("setupPanel").classList.add("hidden"); $("scoreboardPanel").classList.remove("hidden");
@@ -43,6 +44,7 @@ async function joinSharedGame(){
      openGame();
    }
    startFreshGame=false;
+   editingSetup=false;
    seasonRef=doc(db,"seasons",raw);
    const seasonSnap=await getDoc(seasonRef);
    if(seasonSnap.exists()){
@@ -123,7 +125,7 @@ function openGame(){
 
 $("startGame").addEventListener("click",async()=>{ const button=$("startGame"); button.disabled=true; button.textContent="Connecting…"; try { await joinSharedGame(); } finally { button.disabled=false; button.innerHTML="Open scoreboard <span>→</span>"; }});
 $("resetGame").addEventListener("click",()=>{localStorage.removeItem(storeKey);location.reload();});
-$("editSetup").addEventListener("click",()=>{$("setupPanel").classList.remove("hidden");});
+$("editSetup").addEventListener("click",()=>{editingSetup=true;$("homeName").value=state.home;$("awayName").value=state.away;$("setupPanel").classList.remove("hidden");$("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});});
 document.querySelectorAll(".score-button").forEach(b=>b.addEventListener("click",()=>addScore(b.dataset.team)));
 function addScore(team){
  const player=$("scorer"+(team==="home"?"Home":"Away")).value;
