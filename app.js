@@ -86,6 +86,13 @@ function render(){
   $("clock").textContent=String(Math.floor(state.elapsed/60)).padStart(2,"0")+":"+String(state.elapsed%60).padStart(2,"0");
   $("clockState").textContent=state.running?"Clock is running":"Clock is paused";
   $("clockToggle").textContent=state.running?"Ⅱ Pause clock":"▶ Start clock";
+  ["home","away"].forEach(team=>{
+    const select=$("scorer"+(team==="home"?"Home":"Away"));
+    const previous=select.value;
+    const players=state.roster.filter(p=>p.team===team);
+    select.innerHTML='<option value="">Unassigned scorer</option>'+players.map(p=>'<option value="'+escapeHtml(p.name)+'">'+(p.number?"#"+escapeHtml(p.number)+" · ":"")+escapeHtml(p.name)+'</option>').join("");
+    if(players.some(p=>p.name===previous)) select.value=previous;
+  });
   $("rosterList").innerHTML=state.roster.length?state.roster.map((p,i)=>'<div class="roster-item"><span><b>#'+escapeHtml(p.number||"—")+'</b> '+escapeHtml(p.name)+' <span class="player-meta">· '+(p.team==="home"?escapeHtml(state.home):escapeHtml(state.away))+'</span></span><button class="text-button" data-remove="'+i+'">Remove</button></div>').join(""):'<p class="empty">Add players to track who scores.</p>';
   $("timeline").innerHTML=state.events.length?[...state.events].reverse().map((e)=>'<div class="timeline-item"><div><strong>'+escapeHtml(e.team==="home"?state.home:state.away)+' · '+escapeHtml(e.player||"Unassigned scorer")+'</strong><div class="event-meta">'+escapeHtml(e.period)+' · '+e.time+'</div></div><b>+'+e.points+'</b></div>').join(""):'<p class="empty">Scores will appear here as the game unfolds.</p>';
   $("historyList").innerHTML=state.history.length?[...state.history].reverse().map(h=>'<div class="history-item"><div><b>'+escapeHtml(h.home)+' vs '+escapeHtml(h.away)+'</b><div class="history-date">'+escapeHtml(h.date)+' · '+escapeHtml(h.sport)+'</div></div><div class="history-score">'+h.homeScore+' – '+h.awayScore+'</div></div>').join(""):'<p class="empty">Completed games will show up here.</p>';
@@ -105,9 +112,8 @@ $("resetGame").addEventListener("click",()=>{localStorage.removeItem(storeKey);l
 $("editSetup").addEventListener("click",()=>{$("setupPanel").classList.remove("hidden");$("scoreboardPanel").classList.add("hidden");});
 document.querySelectorAll(".score-button").forEach(b=>b.addEventListener("click",()=>addScore(b.dataset.team)));
 function addScore(team){
- const scorer=state.roster.filter(p=>p.team===team);const selected=scorer.length?prompt("Who scored? Enter player number or leave blank for unassigned:", ""):null;
- let player="";if(selected){const found=scorer.find(p=>p.number===selected.trim()||p.name.toLowerCase()===selected.trim().toLowerCase());player=found?found.name:selected.trim();}
- const points=state.sport==="lacrosse"?1:1;state.scores[team]+=points;
+ const player=$("scorer"+(team==="home"?"Home":"Away")).value;
+ const points=1;state.scores[team]+=points;
  state.events.push({team,player,points,period:periodName(),time:$("clock").textContent});render();save();
 }
 $("clockToggle").addEventListener("click",()=>{if(state.running){stopClock();}else{state.running=true;tick=setInterval(()=>{state.elapsed++;render();save();},1000);}render();save();});
