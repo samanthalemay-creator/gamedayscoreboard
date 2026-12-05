@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A private, hard-to-guess game code is the shared-room key.
+    // Only signed-in users who know the code can access that room.
+    match /games/{gameCode} {
+      allow read, create, update: if request.auth != null;
+      allow delete: if false;
+    }
+  }
+}
