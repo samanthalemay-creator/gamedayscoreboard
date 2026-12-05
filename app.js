@@ -1,8 +1,81 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA-lfC5a3Hkqtjj-PuZkxz8QCAPunITTT0",
+  authDomain: "gameday-scoreboard.firebaseapp.com",
+  projectId: "gameday-scoreboard",
+  storageBucket: "gameday-scoreboard.firebasestorage.app",
+  messagingSenderId: "10709545187",
+  appId: "1:10709545187:web:5abd24129ac2f1f4c015d6"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+let currentUser = null, roomRef = null, unsubscribeRoom = null, applyingRemote = false;
 const $ = (id) => document.getElementById(id);
 const state = { sport:"soccer", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, roster:[], events:[], history:[], finished:false };
 let tick = null;
 const storeKey = "gameday-scoreboard-preview-v1";
-function save(){ localStorage.setItem(storeKey, JSON.stringify(state)); }
+function save(){
+ localStorage.setItem(storeKey, JSON.stringify(state));
+ if(roomRef && currentUser && !applyingRemote){
+   setDoc(roomRef,{...state,updatedAt:serverTimestamp()}).catch(e=>toast("Sync error: "+e.message));
+ }
+}
+function setConnection(message){ const el=$("connection"); if(el) el.querySelector("span").textContent=message; }
+async function joinSharedGame(){
+ if(!currentUser){toast("Please sign in first.");return false;}
+ const raw=$("gameCode").value.trim().toUpperCase().replace(/\\s+/g,"");
+ if(raw.length<6){toast("Use a game code with at least 6 characters.");return false;}
+ if(unsubscribeRoom){unsubscribeRoom();unsubscribeRoom=null;}
+ roomRef=doc(db,"games",raw);
+ try{
+   const snap=await getDoc(roomRef);
+   if(snap.exists()){
+     applyingRemote=true; Object.assign(state,snap.data()); applyingRemote=false;
+     $("homeName").value=state.home; $("awayName").value=state.away;
+     $("periodCount").value=state.periodCount; render();
+     $("setupPanel").classList.add("hidden"); $("scoreboardPanel").classList.remove("hidden");
+   }else{
+     openGame();
+   }
+   unsubscribeRoom=onSnapshot(roomRef,s=>{
+     if(s.exists() && !applyingRemote){
+       const remote=s.data(); applyingRemote=true;
+       const wasRunning=state.running;
+       Object.assign(state,remote); delete state.updatedAt;
+       applyingRemote=false; render();
+       if(state.running && !tick){tick=setInterval(()=>{state.elapsed++;render();save();},1000);}
+       if(!state.running && tick){clearInterval(tick);tick=null;}
+     }
+   },e=>toast("Live sync error: "+e.message));
+   setConnection("Connected · "+raw);
+   $("setupNote").textContent="Shared game connected. Changes sync to everyone using this code.";
+   save();
+   return true;
+ }catch(e){roomRef=null;toast("Could not connect: "+e.message);return false;}
+}
+$("signIn").addEventListener("click",async()=>{
+ const email=$("email").value.trim(),password=$("password").value;
+ try{await signInWithEmailAndPassword(auth,email,password);toast("Signed in.");}
+ catch(e){toast(e.message);}
+});
+$("createAccount").addEventListener("click",async()=>{
+ const email=$("email").value.trim(),password=$("password").value;
+ try{await createUserWithEmailAndPassword(auth,email,password);toast("Account created!");}
+ catch(e){toast(e.message);}
+});
+$("signOut").addEventListener("click",async()=>{if(unsubscribeRoom)unsubscribeRoom();unsubscribeRoom=null;roomRef=null;await signOut(auth);setConnection("Signed out");});
+onAuthStateChanged(auth,user=>{
+ currentUser=user;
+ $("authStatus").textContent=user?"Signed in as "+user.email:"Sign in or create an account to share games";
+ $("signOut").classList.toggle("hidden",!user);
+ $("signIn").classList.toggle("hidden",!!user);
+ $("createAccount").classList.toggle("hidden",!!user);
+ setConnection(user?"Signed in · not connected":"Sign in required");
+});
 function toast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
 function ordinal(n){return n===1?"1st":n===2?"2nd":n===3?"3rd":n+"th";}
 function periodName(){ if(state.sport==="soccer") return state.periodCount===2?(state.period===1?"1st Half":"2nd Half"):ordinal(state.period)+" Period"; return ordinal(state.period)+" Quarter"; }
@@ -27,7 +100,7 @@ function openGame(){
  $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();save();
 }
 document.querySelectorAll(".sport").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".sport").forEach(x=>x.classList.remove("active"));b.classList.add("active");state.sport=b.dataset.sport;if(state.sport==="lacrosse"){$("periodCount").value=4;}else{$("periodCount").value=2;}}));
-$("startGame").addEventListener("click",openGame);
+$("startGame").addEventListener("click",async()=>{if(await joinSharedGame() && $("scoreboardPanel").classList.contains("hidden")) openGame();});
 $("resetGame").addEventListener("click",()=>{localStorage.removeItem(storeKey);location.reload();});
 $("editSetup").addEventListener("click",()=>{$("setupPanel").classList.remove("hidden");$("scoreboardPanel").classList.add("hidden");});
 document.querySelectorAll(".score-button").forEach(b=>b.addEventListener("click",()=>addScore(b.dataset.team)));
