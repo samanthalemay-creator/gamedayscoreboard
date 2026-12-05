@@ -1,0 +1,13 @@
+{
+  "name": "GameDay Scoreboard",
+  "short_name": "GameDay",
+  "description": "A shared live scoreboard for soccer and lacrosse.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f2eb",
+  "theme_color": "#101d35",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
