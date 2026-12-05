@@ -98,6 +98,11 @@ function toast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add("
 function ordinal(n){return n===1?"1st":n===2?"2nd":n===3?"3rd":n+"th";}
 function periodName(){ return state.periodCount===2?(state.period===1?"1st Half":"2nd Half"):ordinal(state.period)+" Period"; }
 function elapsedNow(){ return state.running && state.clockStartedAt ? state.elapsed + Math.max(0,Math.floor((Date.now()-state.clockStartedAt)/1000)) : state.elapsed; }
+["home","away"].forEach(team=>{
+ const el=$(team+"Display");
+ el.addEventListener("input",()=>{state[team]=el.textContent.trim();});
+ el.addEventListener("blur",()=>{state[team]=el.textContent.trim()|| (team==="home"?"Home Team":"Away Team");el.textContent=state[team];save();});
+});
 function render(){
   $("homeDisplay").textContent=state.home; $("awayDisplay").textContent=state.away;
   $("homeScore").textContent=state.scores.home; $("awayScore").textContent=state.scores.away;
