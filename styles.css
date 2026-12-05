@@ -12,3 +12,5 @@
 .goal-actions .score-button{width:100%}
 .undo-goal{border:1px solid #e5dce9;border-radius:9px;background:#fff;color:var(--navy);font-size:23px;font-weight:700;cursor:pointer}
 .undo-goal:hover{background:#f8eff0;border-color:#d8b9bc}
+
+.season-name-field{max-width:520px;margin:0 0 18px}.season-name-field input{max-width:100%}
