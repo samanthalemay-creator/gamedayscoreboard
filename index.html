@@ -16,12 +16,6 @@
     <div class="connection" id="connection"><i></i><span>Local preview</span></div>
   </header>
   <main class="shell">
-    <section class="welcome">
-      <p class="eyebrow">YOUR GAME. YOUR PEOPLE. ONE SCOREBOARD.</p>
-      <h1>Make every moment<br><em>count.</em></h1>
-      <p class="subhead">A shared sideline scoreboard for your soccer season.</p>
-    </section>
-
     <section class="panel scoreboard-panel hidden" id="scoreboardPanel">
       <div class="live-header"><span class="live-pill"><i></i> GAME IN PROGRESS</span><button class="text-button" id="editSetup">Edit game setup</button></div>
       <div class="clock-card">
@@ -52,6 +46,13 @@
       </div>
       <div class="end-row"><button class="quiet danger" id="finishGame">Finish game</button><button class="quiet" id="newGame">＋ New game</button></div>
     </section>
+    <section class="panel history-panel"><div class="section-heading"><div><p class="eyebrow">THE SEASON SO FAR</p><h2>Game history</h2></div></div><div id="historyList" class="history-list"><p class="empty">Completed games will show up here.</p></div></section>
+    <section class="welcome">
+      <p class="eyebrow">YOUR GAME. YOUR PEOPLE. ONE SCOREBOARD.</p>
+      <h1>Make every moment<br><em>count.</em></h1>
+      <p class="subhead">A shared sideline scoreboard for your soccer season.</p>
+    </section>
+
     <section class="panel setup-panel" id="setupPanel">
       <div class="section-heading"><div><p class="eyebrow">GET STARTED</p><h2>Set up your game</h2></div><span class="step">01 / GAME</span></div>
       <div class="season-name-field"><label>SEASON NAME<input id="seasonName" maxlength="48" value="Spring Soccer" placeholder="e.g. Max Spring Soccer 2027"></label></div>
@@ -67,7 +68,6 @@
       <p class="small-note" id="setupNote">Preview mode saves on this device. Connect Firebase to turn on live sharing between phones.</p>
     </section>
 
-    <section class="panel history-panel"><div class="section-heading"><div><p class="eyebrow">THE SEASON SO FAR</p><h2>Game history</h2></div></div><div id="historyList" class="history-list"><p class="empty">Completed games will show up here.</p></div></section>
     <section class="panel" id="authPanel">
       <div class="section-heading"><div><p class="eyebrow">FAMILY ACCESS</p><h2>Connect your scoreboard</h2></div></div>
       <p class="small-note" id="authStatus">Sign in or create an account to share games</p>
