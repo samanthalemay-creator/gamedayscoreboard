@@ -14,3 +14,5 @@
 .undo-goal:hover{background:#f8eff0;border-color:#d8b9bc}
 
 .season-name-field{max-width:520px;margin:0 0 18px}.season-name-field input{max-width:100%}
+
+.history-actions{display:flex;align-items:center;gap:14px}.danger-text{color:#b45b4d}.history-item .text-button{padding:5px 2px}
