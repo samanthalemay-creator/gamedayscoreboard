@@ -122,7 +122,7 @@ function openGame(){
 
 $("startGame").addEventListener("click",async()=>{ const button=$("startGame"); button.disabled=true; button.textContent="Connecting…"; try { await joinSharedGame(); } finally { button.disabled=false; button.innerHTML="Open scoreboard <span>→</span>"; }});
 $("resetGame").addEventListener("click",()=>{localStorage.removeItem(storeKey);location.reload();});
-$("editSetup").addEventListener("click",()=>{$("setupPanel").classList.remove("hidden");$("scoreboardPanel").classList.add("hidden");});
+$("editSetup").addEventListener("click",()=>{$("setupPanel").classList.remove("hidden");});
 document.querySelectorAll(".score-button").forEach(b=>b.addEventListener("click",()=>addScore(b.dataset.team)));
 function addScore(team){
  const player=$("scorer"+(team==="home"?"Home":"Away")).value;
@@ -146,6 +146,6 @@ function removeGoal(team){
  render();saveSeason();toast("Last "+team+" goal removed.");
 }
 $("finishGame").addEventListener("click",()=>{stopClock();state.history.push({home:state.home,away:state.away,homeScore:state.scores.home,awayScore:state.scores.away,date:new Date().toLocaleDateString()});state.finished=true;save();render();toast("Final score saved to game history.");});
-$("newGame").addEventListener("click",()=>{stopClock();startFreshGame=true;$("setupPanel").classList.remove("hidden");$("scoreboardPanel").classList.add("hidden");$("homeName").value=state.home;$("awayName").value=state.away;$("seasonName").value=state.seasonName;});
+$("newGame").addEventListener("click",()=>{stopClock();startFreshGame=true;$("setupPanel").classList.remove("hidden");$("homeName").value=state.home;$("awayName").value=state.away;$("seasonName").value=state.seasonName;});
 try{const saved=JSON.parse(localStorage.getItem(storeKey)||"null");if(saved){Object.assign(state,saved);if(typeof saved.elapsed!=="number")state.elapsed=0;$("homeName").value=state.home;$("awayName").value=state.away;$("periodCount").value=state.periodCount;$("seasonName").value=state.seasonName;if(state.events||state.scores.home||state.scores.away){$("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");}render();}}catch(e){console.warn("Could not restore saved game",e);}
 if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
