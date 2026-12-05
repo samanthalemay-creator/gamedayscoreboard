@@ -1,7 +1,7 @@
 {
   "name": "GameDay Scoreboard",
   "short_name": "GameDay",
-  "description": "A shared live scoreboard for soccer and lacrosse.",
+  "description": "A shared live scoreboard for soccer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
