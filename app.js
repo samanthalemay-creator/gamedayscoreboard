@@ -16,7 +16,7 @@ const db = getFirestore(firebaseApp);
 let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false;
 const $ = (id) => document.getElementById(id);
 const state = { sport:"soccer", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false };
-let tick = null;
+let tick = null, seasonNameEdited = false;
 const storeKey = "gameday-scoreboard-preview-v1";
 function save(){
  localStorage.setItem(storeKey, JSON.stringify(state));
@@ -48,12 +48,15 @@ async function joinSharedGame(){
    seasonRef=doc(db,"seasons",raw);
    const seasonSnap=await getDoc(seasonRef);
    if(seasonSnap.exists()){
-     const seasonData=seasonSnap.data();state.seasonName=seasonData.seasonName||state.seasonName;state.seasonRoster=(seasonData.seasonRoster||[]).map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));state.seasonStats=seasonData.seasonStats||{};
+     const seasonData=seasonSnap.data();
+     state.seasonName=seasonNameEdited?($("seasonName").value.trim()||seasonData.seasonName||state.seasonName):(seasonData.seasonName||state.seasonName);
+     state.seasonRoster=(seasonData.seasonRoster||[]).map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));state.seasonStats=seasonData.seasonStats||{};
+     if(seasonNameEdited) await setDoc(seasonRef,{seasonName:state.seasonName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }else{
      state.seasonName=$("seasonName").value.trim()||"Soccer Season";state.seasonRoster=state.roster.map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));state.roster=[...state.seasonRoster];
      await setDoc(seasonRef,{seasonName:state.seasonName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }
-   $("seasonName").value=state.seasonName;if(!state.roster.length)state.roster=[...state.seasonRoster];render();
+   $("seasonName").value=state.seasonName;seasonNameEdited=false;if(!state.roster.length)state.roster=[...state.seasonRoster];render();
    if(unsubscribeSeason)unsubscribeSeason();
    unsubscribeSeason=onSnapshot(seasonRef,s=>{if(s.exists()&&!applyingRemote){const d=s.data();applyingRemote=true;state.seasonName=d.seasonName||state.seasonName;state.seasonRoster=d.seasonRoster||[];state.seasonStats=d.seasonStats||{};state.roster=[...state.seasonRoster];applyingRemote=false;render();}},e=>toast("Season sync error: "+e.message));
    unsubscribeRoom=onSnapshot(roomRef,s=>{
@@ -123,6 +126,7 @@ function openGame(){
  $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();saveSeason();
 }
 
+$("seasonName").addEventListener("input",()=>{seasonNameEdited=true;});
 $("startGame").addEventListener("click",async()=>{ const button=$("startGame"); button.disabled=true; button.textContent="Connecting…"; try { await joinSharedGame(); } finally { button.disabled=false; button.innerHTML="Open scoreboard <span>→</span>"; }});
 $("resetGame").addEventListener("click",()=>{localStorage.removeItem(storeKey);location.reload();});
 $("editSetup").addEventListener("click",()=>{editingSetup=true;$("homeName").value=state.home;$("awayName").value=state.away;$("setupPanel").classList.remove("hidden");$("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});});
