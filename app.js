@@ -26,9 +26,9 @@ function save(){
 }
 function setConnection(message){ const el=$("connection"); if(el) el.querySelector("span").textContent=message; }
 async function joinSharedGame(){
- if(!currentUser){toast("Please sign in first.");return false;}
+ if(!currentUser){toast("Please sign in or create an account above first."); $("authPanel").scrollIntoView({behavior:"smooth",block:"center"}); $("email").focus(); return false;}
  const raw=$("gameCode").value.trim().toUpperCase().replace(/\s+/g,"");
- if(raw.length<6){toast("Use a game code with at least 6 characters.");return false;}
+ if(raw.length<6){toast("Enter a private game code with at least 6 characters."); $("gameCode").focus(); return false;}
  if(unsubscribeRoom){unsubscribeRoom();unsubscribeRoom=null;}
  roomRef=doc(db,"games",raw);
  try{
@@ -100,7 +100,7 @@ function openGame(){
  $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();save();
 }
 document.querySelectorAll(".sport").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".sport").forEach(x=>x.classList.remove("active"));b.classList.add("active");state.sport=b.dataset.sport;if(state.sport==="lacrosse"){$("periodCount").value=4;}else{$("periodCount").value=2;}}));
-$("startGame").addEventListener("click",async()=>{if(await joinSharedGame() && $("scoreboardPanel").classList.contains("hidden")) openGame();});
+$("startGame").addEventListener("click",async()=>{ const button=$("startGame"); button.disabled=true; button.textContent="Connecting…"; try { await joinSharedGame(); } finally { button.disabled=false; button.innerHTML="Open scoreboard <span>→</span>"; }});
 $("resetGame").addEventListener("click",()=>{localStorage.removeItem(storeKey);location.reload();});
 $("editSetup").addEventListener("click",()=>{$("setupPanel").classList.remove("hidden");$("scoreboardPanel").classList.add("hidden");});
 document.querySelectorAll(".score-button").forEach(b=>b.addEventListener("click",()=>addScore(b.dataset.team)));
