@@ -19,7 +19,7 @@
     <section class="welcome">
       <p class="eyebrow">YOUR GAME. YOUR PEOPLE. ONE SCOREBOARD.</p>
       <h1>Make every moment<br><em>count.</em></h1>
-      <p class="subhead">A shared sideline scoreboard for soccer and lacrosse.</p>
+      <p class="subhead">A shared sideline scoreboard for your soccer season.</p>
     </section>
 
     <section class="panel" id="authPanel">
@@ -34,10 +34,7 @@
     </section>
     <section class="panel setup-panel" id="setupPanel">
       <div class="section-heading"><div><p class="eyebrow">GET STARTED</p><h2>Set up your game</h2></div><span class="step">01 / GAME</span></div>
-      <div class="sport-picker" role="group" aria-label="Choose sport">
-        <button class="sport active" data-sport="soccer"><span>⚽</span> Soccer</button>
-        <button class="sport" data-sport="lacrosse"><span>🥍</span> Lacrosse</button>
-      </div>
+      <div class="season-name-field"><label>SEASON NAME<input id="seasonName" maxlength="48" value="Spring Soccer" placeholder="e.g. Max Spring Soccer 2027"></label></div>
       <div class="team-grid">
         <label>HOME TEAM<input id="homeName" maxlength="32" value="Home Team" placeholder="Home team"></label>
         <label>AWAY TEAM<input id="awayName" maxlength="32" value="Away Team" placeholder="Away team"></label>
@@ -75,7 +72,7 @@
       </div>
       <div class="period-actions"><button class="quiet" id="prevPeriod">← Previous</button><strong id="periodCountDisplay">Period 1 of 2</strong><button class="quiet" id="nextPeriod">Next →</button></div>
       <div class="lower-grid">
-        <section><div class="section-heading"><div><p class="eyebrow">GAME DETAILS</p><h3>Players & roster</h3></div></div><div class="roster-add"><select id="rosterTeam"><option value="home">Home team</option><option value="away">Away team</option></select><input id="playerName" placeholder="Player name" maxlength="32"><input id="playerNumber" placeholder="#" maxlength="3" inputmode="numeric"><button class="icon-button" id="addPlayer" aria-label="Add player">＋</button></div><div id="rosterList" class="roster-list"><p class="empty">Add players to track who scores.</p></div></section>
+        <section><div class="section-heading"><div><p class="eyebrow">SEASON ROSTER</p><h3>Players & roster</h3></div></div><div class="roster-add"><select id="rosterTeam"><option value="home">Home team</option><option value="away">Away team</option></select><input id="playerName" placeholder="Player name" maxlength="32"><input id="playerNumber" placeholder="#" maxlength="3" inputmode="numeric"><button class="icon-button" id="addPlayer" aria-label="Add player">＋</button></div><div id="rosterList" class="roster-list"><p class="empty">Add players to track who scores.</p></div></section>
         <section><div class="section-heading"><div><p class="eyebrow">PLAY BY PLAY</p><h3>Scoring timeline</h3></div><button class="text-button" id="undoScore">Undo last</button></div><div id="timeline" class="timeline"><p class="empty">Scores will appear here as the game unfolds.</p></div></section>
       </div>
       <div class="end-row"><button class="quiet danger" id="finishGame">Finish game</button><button class="quiet" id="newGame">＋ New game</button></div>
