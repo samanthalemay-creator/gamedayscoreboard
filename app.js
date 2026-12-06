@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -111,6 +111,12 @@ $("signIn").addEventListener("click",async()=>{
  try{await signInWithEmailAndPassword(auth,email,password);toast("Signed in.");}
  catch(e){toast(e.message);}
 });
+$("forgotPassword").addEventListener("click",async()=>{
+ const email=$("email").value.trim();
+ if(!email){toast("Enter your email address first.");$("email").focus();return;}
+ try{await sendPasswordResetEmail(auth,email);toast("Password reset email sent. Check your inbox.");}
+ catch(e){toast(e.code==="auth/user-not-found"?"No account was found for that email address.":e.message);}
+});
 $("createAccount").addEventListener("click",async()=>{
  const email=$("email").value.trim(),password=$("password").value;
  try{await createUserWithEmailAndPassword(auth,email,password);toast("Account created!");}
@@ -123,6 +129,7 @@ onAuthStateChanged(auth,user=>{
  $("signOut").classList.toggle("hidden",!user);
  $("signIn").classList.toggle("hidden",!!user);
  $("createAccount").classList.toggle("hidden",!!user);
+ $("forgotPassword").classList.toggle("hidden",!!user);
  if(user){
    if(state.activeGameCode && !autoReconnectStarted){
      autoReconnectStarted=true;
