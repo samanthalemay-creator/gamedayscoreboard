@@ -93,8 +93,17 @@ async function joinSharedGame(){
        // resurrect the score after this device has finished the game.
        if(state.finishedAt && (!remote.finishedAt || Number(remote.finishedAt)<state.finishedAt)) return;
        if(remote.finishedAt && remote.finished){remote.scores={home:0,away:0};remote.period=1;remote.elapsed=0;remote.clockStartedAt=null;remote.events=[];}
+       // The season document is the source of truth for roster and goal totals.
+       // A game snapshot may contain an older copy, so preserve season data
+       // while applying the shared match state.
+       const savedSeasonRoster=state.seasonRoster;
+       const savedSeasonStats=state.seasonStats;
        applyingRemote=true;
-       Object.assign(state,remote); delete state.updatedAt;
+       Object.assign(state,remote);
+       state.seasonRoster=savedSeasonRoster;
+       state.seasonStats=savedSeasonStats;
+       syncOurRoster();
+       delete state.updatedAt;
        applyingRemote=false; render();
        if(state.running && !tick){tick=setInterval(render,250);}
        if(!state.running && tick){clearInterval(tick);tick=null;}
