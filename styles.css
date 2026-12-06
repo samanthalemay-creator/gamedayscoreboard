@@ -163,3 +163,24 @@
  .match-display-card .score{font-size:clamp(58px,16vw,82px)}
  .match-display-card .team-score h2{font-size:clamp(13px,3.5vw,18px);padding-left:1px;padding-right:1px}
 }
+
+/* Touch-to-start clock and centered half indicator */
+.match-display-card .clock-card-touch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 0 12px}
+.match-display-card .clock-card-touch .clock-readout{justify-content:center}
+.match-display-card .clock-card-touch .clock-time-group{align-items:center}
+.match-display-card .clock-card-touch .clock{font-size:clamp(38px,8vw,52px);font-weight:600;letter-spacing:-.045em;line-height:1.1;cursor:pointer;padding:3px 14px;border-radius:10px;font-variant-numeric:tabular-nums;touch-action:manipulation}
+.match-display-card .clock-card-touch .clock:active{background:#624879;transform:scale(.98)}
+.match-display-card .clock-card-touch .clock:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.match-display-card .clock-card-touch .clock-state{margin:2px 0 0;color:#d5c9df;font-size:10px}
+.match-display-card .clock-card-touch .clock-actions{justify-content:center}
+.match-display-card .clock-card-touch .clock-actions .quiet{padding:5px 10px;font-size:10px}
+.match-display-card .scoreboard .versus{align-self:start;margin-top:18px;gap:0}
+.match-display-card .half-inline{width:30px;height:30px;padding:0;border:2px solid #e0c96f;border-radius:8px;background:#e5b832;color:#38204f;font-size:15px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 0 #b68c20}
+.match-display-card .half-inline:active{transform:scale(.94);background:#f4d36b}
+.match-display-card .half-inline:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:520px){
+ .match-display-card .clock-card-touch{padding:8px 0 10px;gap:6px}
+ .match-display-card .clock-card-touch .clock{font-size:42px}
+ .match-display-card .scoreboard .versus{margin-top:18px}
+ .match-display-card .half-inline{width:29px;height:29px}
+}
