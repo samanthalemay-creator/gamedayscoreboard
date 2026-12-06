@@ -62,3 +62,14 @@
 .new-game-button .action-icon{background:#f2d16a;color:#38204f}
 .new-game-button small{color:#493714}
 .finish-button:focus-visible,.new-game-button:focus-visible{outline:3px solid #d9aa24;outline-offset:2px}
+
+
+/* Compact season summary */
+.season-summary-panel{padding:22px 26px}
+.season-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.summary-stat{background:#f7f4fa;border:1px solid #e8dfef;border-radius:11px;padding:13px 10px;text-align:center;min-width:0}
+.summary-stat strong{display:block;font:700 clamp(20px,4vw,28px) 'DM Sans',sans-serif;color:var(--navy);letter-spacing:-.04em}
+.summary-stat span{display:block;margin-top:4px;color:#81788b;font:9px 'DM Mono',monospace;letter-spacing:.04em}
+.summary-leader{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:12px 13px;background:#fffaf0;border:1px solid #efe2bd;border-radius:10px;font-size:12px}
+.summary-leader span{color:#81788b}.summary-leader strong{color:#624b16;text-align:right}
+@media(max-width:520px){.season-summary-panel{padding:18px 15px}.season-summary-grid{gap:7px}.summary-stat{padding:11px 5px}.summary-stat span{font-size:8px}.summary-leader{font-size:11px}}
