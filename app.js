@@ -16,7 +16,7 @@ const db = getFirestore(firebaseApp);
 let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false, autoReconnectStarted = false;
 const $ = (id) => document.getElementById(id);
 const state = { sport:"soccer", activeGameCode:"", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, myTeamSide:"home", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false, finishedAt:0 };
-let tick = null, seasonNameEdited = false;
+let tick = null, seasonNameEdited = false, seasonTeamNameEdited = false;
 const WEST_HAM_2026_CODE="WESTHAM2026";
 const WEST_HAM_2026_ROSTER=["Max LeMay","Avery Close","Axel Heavirland","Jackson Appleby","Luciano Maida","Dominic Pappas","AJ Reich","Sam Renninger","Asher Sorvik","Jace Stuermer","Declan Ward","Micah White","Oliver Brunder","Caden Eliason","Noah Moreno","Julian Robinson","Nico Ronstrom"].map((name,i)=>({id:"westham-2026-"+(i+1),name,number:""}));
 const storeKey = "gameday-scoreboard-preview-v1";
@@ -51,8 +51,6 @@ async function joinSharedGame(){
        if(remote.finishedAt && remote.finished){remote.scores={home:0,away:0};remote.period=1;remote.elapsed=0;remote.clockStartedAt=null;remote.events=[];}
        applyingRemote=true; Object.assign(state,remote); applyingRemote=false;
      }
-     if(editingSetup){state.home=$("homeName").value.trim()||state.home;state.away=$("awayName").value.trim()||state.away;}
-     $("homeName").value=state.home; $("awayName").value=state.away;
      $("periodCount").value=state.periodCount; render();
      $("setupPanel").classList.add("hidden"); $("scoreboardPanel").classList.remove("hidden");
    }else{
@@ -72,20 +70,20 @@ async function joinSharedGame(){
      // Seed this confirmed season only if its saved roster is still empty.
      if(raw===WEST_HAM_2026_CODE&&!state.seasonRoster.length)state.seasonRoster=WEST_HAM_2026_ROSTER.map(p=>({...p}));
      state.seasonStats=seasonData.seasonStats||{};
-     state.seasonTeamName=seasonData.seasonTeamName||(raw===WEST_HAM_2026_CODE?"West Ham":state[state.myTeamSide]||"");
+     state.seasonTeamName=seasonTeamNameEdited?($("seasonTeamName").value.trim()||seasonData.seasonTeamName||""):(seasonData.seasonTeamName||(raw===WEST_HAM_2026_CODE?"West Ham":state[state.myTeamSide]||""));$("seasonTeamName").value=state.seasonTeamName;
      detectOurTeamSide();syncOurRoster();
-     if(seasonNameEdited||!seasonData.seasonTeamName||raw===WEST_HAM_2026_CODE&&!(seasonData.seasonRoster||[]).length) await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
+     if(seasonNameEdited||seasonTeamNameEdited||!seasonData.seasonTeamName||raw===WEST_HAM_2026_CODE&&!(seasonData.seasonRoster||[]).length) await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }else{
      // Do not discard a roster already present in local state if the season
      // document is temporarily missing or unavailable during reconnect.
      state.seasonName=raw===WEST_HAM_2026_CODE?"West Ham 2026":$("seasonName").value.trim()||state.seasonName||"Soccer Season";
      state.seasonRoster=raw===WEST_HAM_2026_CODE?WEST_HAM_2026_ROSTER.map(p=>({...p})):(Array.isArray(state.seasonRoster)?state.seasonRoster:[]);
      state.seasonStats=state.seasonStats||{};
-     state.seasonTeamName=raw===WEST_HAM_2026_CODE?"West Ham":state.seasonTeamName||state[state.myTeamSide]||state.home;
+     state.seasonTeamName=raw===WEST_HAM_2026_CODE?"West Ham":$("seasonTeamName").value.trim()||state.seasonTeamName||state.home;$("seasonTeamName").value=state.seasonTeamName;
      syncOurRoster();
      await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }
-   $("seasonName").value=state.seasonName;seasonNameEdited=false;detectOurTeamSide();syncOurRoster();render();
+   $("seasonName").value=state.seasonName;$("seasonTeamName").value=state.seasonTeamName;seasonNameEdited=false;seasonTeamNameEdited=false;detectOurTeamSide();syncOurRoster();render();
    if(unsubscribeSeason)unsubscribeSeason();
    unsubscribeSeason=onSnapshot(seasonRef,s=>{if(s.exists()&&!applyingRemote){const d=s.data();applyingRemote=true;state.seasonName=d.seasonName||state.seasonName;state.seasonTeamName=d.seasonTeamName||state.seasonTeamName;const incomingRoster=Array.isArray(d.seasonRoster)?d.seasonRoster:[];if(incomingRoster.length||!state.seasonRoster.length)state.seasonRoster=incomingRoster;state.seasonStats=d.seasonStats||state.seasonStats||{};detectOurTeamSide();syncOurRoster();applyingRemote=false;render();}},e=>toast("Season sync error: "+e.message));
    unsubscribeRoom=onSnapshot(roomRef,s=>{
@@ -176,16 +174,16 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function stopClock(){if(state.running)state.elapsed=elapsedNow();state.running=false;state.clockStartedAt=null;if(tick){clearInterval(tick);tick=null;}}
 function resetClock(){stopClock();state.elapsed=0;render();save();}
 function openGame(){
- state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";state.home=$("homeName").value.trim()||"Home Team";state.away=$("awayName").value.trim()||"Away Team";
+ state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";state.seasonTeamName=$("seasonTeamName").value.trim()||state.seasonTeamName||"West Ham";if(state.activeGameCode===WEST_HAM_2026_CODE){state.home=state.seasonTeamName;state.away="Opponent";}
  detectOurTeamSide();syncOurRoster();state.periodCount=Math.max(1,Math.min(8,Number($("periodCount").value)||2));
  state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.clockStartedAt=null;state.events=[];syncOurRoster();state.finished=false;state.finishedAt=0;stopClock();
  $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();save();
 }
 
-$("seasonName").addEventListener("input",()=>{seasonNameEdited=true;});
+$("seasonName").addEventListener("input",()=>{seasonNameEdited=true;});$("seasonTeamName").addEventListener("input",()=>{seasonTeamNameEdited=true;});
 $("startGame").addEventListener("click",async()=>{ const button=$("startGame"); button.disabled=true; button.textContent="Connecting…"; try { await joinSharedGame(); } finally { button.disabled=false; button.innerHTML="Open scoreboard <span>→</span>"; }});
 $("resetGame").addEventListener("click",()=>{localStorage.removeItem(storeKey);location.reload();});
-$("editSetup").addEventListener("click",()=>{editingSetup=true;$("homeName").value=state.home;$("awayName").value=state.away;$("setupPanel").classList.remove("hidden");$("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});});
+$("editSetup").addEventListener("click",()=>{editingSetup=true;$("seasonName").value=state.seasonName;$("seasonTeamName").value=state.seasonTeamName||"";$("gameCode").value=state.activeGameCode;$("setupPanel").classList.remove("hidden");$("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});});
 document.querySelectorAll(".score-button").forEach(b=>b.addEventListener("click",()=>addScore(b.dataset.team)));
 function addScore(team){
  const player=$("scorer"+(team==="home"?"Home":"Away")).value;
@@ -228,6 +226,6 @@ $("finishGame").addEventListener("click",()=>{
  save();
  toast("Final score saved. Scoreboard cleared for the next game.");
 });
-$("newGame").addEventListener("click",()=>{stopClock();startFreshGame=true;$("setupPanel").classList.remove("hidden");$("homeName").value=state.home;$("awayName").value=state.away;$("seasonName").value=state.seasonName;});
-try{const saved=JSON.parse(localStorage.getItem(storeKey)||"null");if(saved){Object.assign(state,saved);if(!state.activeGameCode)state.activeGameCode="";if(state.activeGameCode)$("gameCode").value=state.activeGameCode;if(typeof saved.elapsed!=="number")state.elapsed=0;$("homeName").value=state.home;$("awayName").value=state.away;$("periodCount").value=state.periodCount;$("seasonName").value=state.seasonName;if(state.events||state.scores.home||state.scores.away){$("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");}render();}}catch(e){console.warn("Could not restore saved game",e);}
+$("newGame").addEventListener("click",()=>{stopClock();startFreshGame=true;$("setupPanel").classList.remove("hidden");$("seasonTeamName").value=state.seasonTeamName||"";$("seasonName").value=state.seasonName;$("gameCode").value=state.activeGameCode;});
+try{const saved=JSON.parse(localStorage.getItem(storeKey)||"null");if(saved){Object.assign(state,saved);if(!state.activeGameCode)state.activeGameCode="";if(state.activeGameCode)$("gameCode").value=state.activeGameCode;if(typeof saved.elapsed!=="number")state.elapsed=0;$("periodCount").value=state.periodCount;$("seasonName").value=state.seasonName;$("seasonTeamName").value=state.seasonTeamName||"West Ham";if(state.events||state.scores.home||state.scores.away){$("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");}render();}}catch(e){console.warn("Could not restore saved game",e);}
 if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
