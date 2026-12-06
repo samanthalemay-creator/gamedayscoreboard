@@ -15,7 +15,7 @@ const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
 let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false, autoReconnectStarted = false;
 const $ = (id) => document.getElementById(id);
-const state = { sport:"soccer", activeGameCode:"", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, myTeamSide:"home", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false };
+const state = { sport:"soccer", activeGameCode:"", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, myTeamSide:"home", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false, finishedAt:0 };
 let tick = null, seasonNameEdited = false;
 const storeKey = "gameday-scoreboard-preview-v1";
 function save(){
@@ -44,7 +44,11 @@ async function joinSharedGame(){
  try{
    const snap=await getDoc(roomRef);
    if(snap.exists() && !startFreshGame){
-     applyingRemote=true; Object.assign(state,snap.data()); applyingRemote=false;
+     const remote=snap.data();
+     if(!(state.finishedAt && (!remote.finishedAt || Number(remote.finishedAt)<state.finishedAt))){
+       if(remote.finishedAt && remote.finished){remote.scores={home:0,away:0};remote.period=1;remote.elapsed=0;remote.clockStartedAt=null;remote.events=[];}
+       applyingRemote=true; Object.assign(state,remote); applyingRemote=false;
+     }
      if(editingSetup){state.home=$("homeName").value.trim()||state.home;state.away=$("awayName").value.trim()||state.away;}
      $("homeName").value=state.home; $("awayName").value=state.away;
      $("periodCount").value=state.periodCount; render();
@@ -78,8 +82,12 @@ async function joinSharedGame(){
    unsubscribeSeason=onSnapshot(seasonRef,s=>{if(s.exists()&&!applyingRemote){const d=s.data();applyingRemote=true;state.seasonName=d.seasonName||state.seasonName;state.seasonTeamName=d.seasonTeamName||state.seasonTeamName;state.seasonRoster=d.seasonRoster||[];state.seasonStats=d.seasonStats||{};detectOurTeamSide();syncOurRoster();applyingRemote=false;render();}},e=>toast("Season sync error: "+e.message));
    unsubscribeRoom=onSnapshot(roomRef,s=>{
      if(s.exists() && !applyingRemote){
-       const remote=s.data(); applyingRemote=true;
-       const wasRunning=state.running;
+       const remote=s.data();
+       // A delayed write from a device with an older game state must not
+       // resurrect the score after this device has finished the game.
+       if(state.finishedAt && (!remote.finishedAt || Number(remote.finishedAt)<state.finishedAt)) return;
+       if(remote.finishedAt && remote.finished){remote.scores={home:0,away:0};remote.period=1;remote.elapsed=0;remote.clockStartedAt=null;remote.events=[];}
+       applyingRemote=true;
        Object.assign(state,remote); delete state.updatedAt;
        applyingRemote=false; render();
        if(state.running && !tick){tick=setInterval(render,250);}
@@ -162,7 +170,7 @@ function resetClock(){stopClock();state.elapsed=0;render();save();}
 function openGame(){
  state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";state.home=$("homeName").value.trim()||"Home Team";state.away=$("awayName").value.trim()||"Away Team";
  detectOurTeamSide();syncOurRoster();state.periodCount=Math.max(1,Math.min(8,Number($("periodCount").value)||2));
- state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.clockStartedAt=null;state.events=[];syncOurRoster();state.finished=false;stopClock();
+ state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.clockStartedAt=null;state.events=[];syncOurRoster();state.finished=false;state.finishedAt=0;stopClock();
  $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();save();
 }
 
@@ -202,6 +210,7 @@ $("finishGame").addEventListener("click",()=>{
  }
  stopClock();
  state.finished=true;
+ state.finishedAt=Date.now();
  state.scores={home:0,away:0};
  state.period=1;
  state.elapsed=0;
