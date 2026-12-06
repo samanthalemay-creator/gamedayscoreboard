@@ -220,9 +220,46 @@ $("seasonName").addEventListener("input",()=>{seasonNameEdited=true;});$("season
 $("startGame").addEventListener("click",async()=>{ const button=$("startGame"); button.disabled=true; button.textContent="Connecting…"; try { await joinSharedGame(); } finally { button.disabled=false; button.innerHTML="Open scoreboard <span>→</span>"; }});
 $("resetGame").addEventListener("click",()=>{localStorage.removeItem(storeKey);location.reload();});
 $("editSetup").addEventListener("click",()=>{editingSetup=true;$("seasonName").value=state.seasonName;$("seasonTeamName").value=state.seasonTeamName||"";$("gameCode").value=state.activeGameCode;$("setupPanel").classList.remove("hidden");$("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});});
+["home","away"].forEach(team=>{
+ const score=$(`${team}Score`);
+ score.setAttribute("role","button");
+ score.setAttribute("tabindex","0");
+ score.setAttribute("aria-label","Add a goal for "+state[team]);
+ score.addEventListener("click",()=>beginScore(team));
+ score.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();beginScore(team);}});
+});
+$("goalPromptSave").addEventListener("click",()=>{
+ if(pendingScoringTeam){addScore(pendingScoringTeam,$("goalPromptScorer").value);closeGoalPrompt();}
+});
+$("goalPromptUnassigned").addEventListener("click",()=>{
+ if(pendingScoringTeam){addScore(pendingScoringTeam,"");closeGoalPrompt();}
+});
+$("goalPromptCancel").addEventListener("click",closeGoalPrompt);
+$("goalPrompt").addEventListener("click",event=>{if(event.target===$("goalPrompt"))closeGoalPrompt();});
+
 document.querySelectorAll(".score-button").forEach(b=>b.addEventListener("click",()=>addScore(b.dataset.team)));
-function addScore(team){
- const player=$("scorer"+(team==="home"?"Home":"Away")).value;
+let pendingScoringTeam=null;
+function beginScore(team){
+ if(team===state.myTeamSide){
+   pendingScoringTeam=team;
+   $("goalPromptTitle").textContent="Who scored for "+state[team]+"?";
+   const select=$("goalPromptScorer");
+   const players=state.roster||[];
+   select.innerHTML='<option value="">Choose a player…</option>'+players.map(p=>'<option value="'+escapeHtml(p.name)+'">'+(p.number?"#"+escapeHtml(p.number)+" · ":"")+escapeHtml(p.name)+'</option>').join("");
+   $("goalPrompt").classList.remove("hidden");
+   $("goalPrompt").setAttribute("aria-hidden","false");
+   select.focus();
+ }else{
+   addScore(team,"");
+ }
+}
+function closeGoalPrompt(){
+ $("goalPrompt").classList.add("hidden");
+ $("goalPrompt").setAttribute("aria-hidden","true");
+ pendingScoringTeam=null;
+}
+function addScore(team, playerOverride){
+ const player=typeof playerOverride==="string"?playerOverride:$("scorer"+(team==="home"?"Home":"Away")).value;
  const points=1;state.scores[team]+=points;
  state.events.push({team,player,points,period:periodName(),time:$("clock").textContent});if(player)state.seasonStats[player]=(state.seasonStats[player]||0)+1;render();saveSeason();
 }
