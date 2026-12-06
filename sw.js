@@ -1,4 +1,4 @@
-const CACHE="gameday-shell-v41";
+const CACHE="gameday-shell-v42";
 const FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
