@@ -151,7 +151,7 @@ function render(){
   if(gameStatus) gameStatus.innerHTML="<i></i> "+(state.finished?"GAME FINISHED":"GAME IN PROGRESS");
   $("homeDisplay").textContent=state.home; $("awayDisplay").textContent=state.away;
   $("homeScore").textContent=state.scores.home; $("awayScore").textContent=state.scores.away;
-  $("periodDisplay").textContent=periodName(); $("periodCountDisplay").textContent="Period "+state.period+" of "+state.periodCount;
+  $("halfToggle").textContent=String(state.period); $("halfToggle").setAttribute("aria-label","Current half "+state.period+". Tap to switch halves");
   $("clock").textContent=String(Math.floor(elapsedNow()/60)).padStart(2,"0")+":"+String(elapsedNow()%60).padStart(2,"0");
   $("clockState").textContent=state.running?"Clock is running":"Clock is paused";
   $("clockToggle").textContent=state.running?"Ⅱ Pause clock":"▶ Start clock";
@@ -210,8 +210,7 @@ function addScore(team){
 }
 $("clockToggle").addEventListener("click",()=>{if(state.running){stopClock();}else{state.running=true;state.clockStartedAt=Date.now();if(tick)clearInterval(tick);tick=setInterval(render,250);}render();save();});
 $("clockReset").addEventListener("click",resetClock);
-$("nextPeriod").addEventListener("click",()=>{stopClock();if(state.period<state.periodCount){state.period++;resetClock();}else toast("This is the final period.");render();save();});
-$("prevPeriod").addEventListener("click",()=>{stopClock();if(state.period>1){state.period--;resetClock();}render();save();});
+$("halfToggle").addEventListener("click",()=>{stopClock();state.period=state.period===1?2:1;state.elapsed=0;state.clockStartedAt=null;render();save();toast("Switched to "+periodName()+". Clock reset.");});
 $("addPlayer").addEventListener("click",()=>{const name=$("playerName").value.trim();if(!name){toast("Enter a player name first.");return;}const player={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,number:$("playerNumber").value.trim()};state.seasonRoster.push(player);syncOurRoster();$("playerName").value="";$("playerNumber").value="";render();saveSeason();});
 $("rosterList").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){const removed=state.roster.splice(Number(b.dataset.remove),1)[0];if(removed)state.seasonRoster=state.seasonRoster.filter(p=>p.id!==removed.id);syncOurRoster();render();saveSeason();}});
 $("undoScore").addEventListener("click",()=>{const e=state.events.pop();if(!e){toast("Nothing to undo.");return;}state.scores[e.team]=Math.max(0,state.scores[e.team]-e.points);if(e.player)state.seasonStats[e.player]=Math.max(0,(state.seasonStats[e.player]||0)-e.points);render();saveSeason();toast("Last score removed.");});
