@@ -145,6 +145,20 @@ $("createAccount").addEventListener("click",async()=>{
 $("signOut").addEventListener("click",async()=>{if(unsubscribeRoom)unsubscribeRoom();if(unsubscribeSeason)unsubscribeSeason();unsubscribeRoom=null;unsubscribeSeason=null;roomRef=null;seasonRef=null;await signOut(auth);setConnection("Signed out");});
 onAuthStateChanged(auth,user=>{
  currentUser=user;
+ const authPanel=$("authPanel"), setupPanel=$("setupPanel");
+ if(user){
+   // Keep sign-in controls below season settings once the family is signed in.
+   if(setupPanel.nextElementSibling!==authPanel)setupPanel.insertAdjacentElement("afterend",authPanel);
+   // Never leave a successfully used password visible in the sign-in form.
+   $("password").value="";
+   $("password").type="password";
+   $("togglePassword").textContent="Show";
+   $("togglePassword").setAttribute("aria-pressed","false");
+   $("togglePassword").setAttribute("aria-label","Show password");
+ }else{
+   // Unsigned users need account access before they reach season setup.
+   if(authPanel.nextElementSibling!==setupPanel)setupPanel.parentNode.insertBefore(authPanel,setupPanel);
+ }
  $("authStatus").textContent=user?"Signed in as "+user.email:"Sign in or create an account to share games";
  $("signOut").classList.toggle("hidden",!user);
  $("signIn").classList.toggle("hidden",!!user);
