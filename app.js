@@ -174,7 +174,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function stopClock(){if(state.running)state.elapsed=elapsedNow();state.running=false;state.clockStartedAt=null;if(tick){clearInterval(tick);tick=null;}}
 function resetClock(){stopClock();state.elapsed=0;render();save();}
 function openGame(){
- state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";state.seasonTeamName=$("seasonTeamName").value.trim()||state.seasonTeamName||"West Ham";if(state.activeGameCode===WEST_HAM_2026_CODE){state.home=state.seasonTeamName;state.away="Opponent";}
+ state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";state.seasonTeamName=$("seasonTeamName").value.trim()||state.seasonTeamName||"West Ham";
  detectOurTeamSide();syncOurRoster();state.periodCount=Math.max(1,Math.min(8,Number($("periodCount").value)||2));
  state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.clockStartedAt=null;state.events=[];syncOurRoster();state.finished=false;state.finishedAt=0;stopClock();
  $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();save();
@@ -226,6 +226,6 @@ $("finishGame").addEventListener("click",()=>{
  save();
  toast("Final score saved. Scoreboard cleared for the next game.");
 });
-$("newGame").addEventListener("click",()=>{stopClock();startFreshGame=true;$("setupPanel").classList.remove("hidden");$("seasonTeamName").value=state.seasonTeamName||"";$("seasonName").value=state.seasonName;$("gameCode").value=state.activeGameCode;});
+$("newGame").addEventListener("click",()=>{if(!confirm("Start a new game? The current scoreboard will reset, but season goals and game history will stay."))return;stopClock();state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.clockStartedAt=null;state.events=[];state.finished=false;state.finishedAt=0;render();save();toast("New game ready. Update the team names on the scoreboard.");});
 try{const saved=JSON.parse(localStorage.getItem(storeKey)||"null");if(saved){Object.assign(state,saved);if(!state.activeGameCode)state.activeGameCode="";if(state.activeGameCode)$("gameCode").value=state.activeGameCode;if(typeof saved.elapsed!=="number")state.elapsed=0;$("periodCount").value=state.periodCount;$("seasonName").value=state.seasonName;$("seasonTeamName").value=state.seasonTeamName||"West Ham";if(state.events||state.scores.home||state.scores.away){$("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");}render();}}catch(e){console.warn("Could not restore saved game",e);}
 if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
