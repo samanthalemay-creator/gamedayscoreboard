@@ -19,13 +19,18 @@
     <section class="panel scoreboard-panel" id="scoreboardPanel">
       <div class="live-header"><span class="live-pill" id="gameStatus"><i></i> GAME IN PROGRESS</span><button class="text-button" id="editSetup">Season settings</button></div>
       <div class="match-display-card">
-        <div class="clock-card">
-          <div class="clock-readout"><div class="clock-time-group"><div class="clock" id="clock">00:00</div><p class="clock-state" id="clockState">Ready when you are</p></div><div class="half-picker"><button type="button" id="halfToggle" aria-label="Switch to second half">1</button></div></div>
-          <div class="clock-actions"><button class="primary" id="clockToggle">▶ Start clock</button><button class="quiet" id="clockReset">Reset clock</button></div>
+        <div class="clock-card clock-card-touch">
+          <div class="clock-readout">
+            <div class="clock-time-group">
+              <div class="clock" id="clock" role="button" tabindex="0" aria-label="Start game clock">00:00</div>
+              <p class="clock-state" id="clockState">Tap time to start</p>
+            </div>
+          </div>
+          <div class="clock-actions"><button class="quiet" id="clockReset">Reset clock</button></div>
         </div>
         <div class="scoreboard">
           <div class="team-score"><span class="team-label">HOME</span><h2 id="homeDisplay" class="editable-team" contenteditable="true" role="textbox" aria-label="Edit home team name" spellcheck="false">Home Team</h2><div class="score" id="homeScore">0</div></div>
-          <div class="versus"><span>VS</span><div class="divider"></div></div>
+          <div class="versus"><button type="button" class="half-inline" id="halfToggle" aria-label="Switch to second half">1</button></div>
           <div class="team-score"><span class="team-label">AWAY</span><h2 id="awayDisplay" class="editable-team" contenteditable="true" role="textbox" aria-label="Edit away team name" spellcheck="false">Away Team</h2><div class="score" id="awayScore">0</div></div>
         </div>
       </div>
