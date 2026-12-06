@@ -197,3 +197,10 @@
 @media(max-width:520px){
  .match-display-card .scoreboard{margin:0 -12px;padding:13px 12px 14px}
 }
+
+
+/* Subtract-goal actions live with the other game controls */
+.subtract-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.subtract-goal{border:1px solid #ddd2e7;border-radius:9px;background:#fff;color:#624b76;padding:9px 10px;font:700 11px 'DM Sans',sans-serif;cursor:pointer;touch-action:manipulation}
+.subtract-goal:active{background:#f3eef8;transform:scale(.98)}
+@media(max-width:520px){.subtract-row{gap:7px}.subtract-goal{padding:9px 5px;font-size:10px}}
