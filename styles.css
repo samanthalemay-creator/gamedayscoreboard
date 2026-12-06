@@ -73,3 +73,12 @@
 .summary-leader{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:12px 13px;background:#fffaf0;border:1px solid #efe2bd;border-radius:10px;font-size:12px}
 .summary-leader span{color:#81788b}.summary-leader strong{color:#624b16;text-align:right}
 @media(max-width:520px){.season-summary-panel{padding:18px 15px}.season-summary-grid{gap:7px}.summary-stat{padding:11px 5px}.summary-stat span{font-size:8px}.summary-leader{font-size:11px}}
+
+
+/* Simple half selector directly beneath the game clock */
+.clock-subrow{display:flex;align-items:center;gap:12px;margin-top:3px}
+.clock-subrow .clock-state{margin:0}
+.half-picker{display:flex;align-items:center;gap:5px}
+.half-picker span{font:8px 'DM Mono',monospace;letter-spacing:.12em;color:#e8dff0}
+.half-picker button{width:25px;height:25px;padding:0;border:1px solid #d9aa24;border-radius:7px;background:#e5b832;color:#38204f;font:700 13px 'DM Sans',sans-serif;cursor:pointer}
+.half-picker button:focus-visible{outline:2px solid #fff;outline-offset:2px}
