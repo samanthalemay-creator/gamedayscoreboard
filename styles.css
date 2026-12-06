@@ -82,3 +82,15 @@
 .half-picker span{font:8px 'DM Mono',monospace;letter-spacing:.12em;color:#e8dff0}
 .half-picker button{width:25px;height:25px;padding:0;border:1px solid #d9aa24;border-radius:7px;background:#e5b832;color:#38204f;font:700 13px 'DM Sans',sans-serif;cursor:pointer}
 .half-picker button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+
+/* Keep the half switch beside the clock as its own clear tap target */
+.clock-card>div:first-child{display:block;min-width:0}
+.clock-readout{display:flex;align-items:center;gap:14px}
+.clock-time-group{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.clock-subrow{display:block;margin-top:0}
+.half-picker{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #765d8b;border-radius:10px;background:#5a3d70}
+.half-picker span{font-size:9px;color:#e8dff0}
+.half-picker button{width:34px;height:34px;border:2px solid #f0ca4e;border-radius:9px;background:#e5b832;color:#38204f;font-size:17px;font-weight:800;touch-action:manipulation;cursor:pointer;box-shadow:0 2px 0 #b68c20}
+.half-picker button:active{transform:scale(.94);background:#f4d36b}
+@media(max-width:520px){.clock-readout{gap:10px}.half-picker{padding:5px 6px}.half-picker button{width:36px;height:36px}}
