@@ -49,3 +49,16 @@
 .new-game-button small{color:#503b18;opacity:1}
 .finish-button:hover{background:#51306e;box-shadow:0 5px 14px #38204f24}
 .new-game-button:hover{background:#f0c94f;box-shadow:0 5px 14px #b58a1e24}
+
+
+/* Final game-control palette: clear purple and deep gold actions */
+.end-row{background:#f8f6fa;border:1px solid #ddd2e7;box-shadow:0 3px 12px #38204f0a}
+.end-row-label{color:#624b76}
+.action-dot{background:#d9aa24}
+.finish-button{background:#4b2d68;border:1px solid #4b2d68;color:#fff}
+.finish-button .action-icon{background:#62447c;color:#f5d45e}
+.finish-button small{color:#eee7f3}
+.new-game-button{background:#e5b832;border:1px solid #d1a21e;color:#38204f}
+.new-game-button .action-icon{background:#f2d16a;color:#38204f}
+.new-game-button small{color:#493714}
+.finish-button:focus-visible,.new-game-button:focus-visible{outline:3px solid #d9aa24;outline-offset:2px}
