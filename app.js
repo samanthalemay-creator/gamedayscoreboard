@@ -222,13 +222,12 @@ $("goalPromptSave").addEventListener("click",()=>{
  if(pendingScoringTeam&&pendingScoringEventId){
    const player=$("goalPromptScorer").value;
    const event=state.events.find(item=>item.id===pendingScoringEventId);
-   if(event){
-     event.player=player;
-     if(player)state.seasonStats[player]=(state.seasonStats[player]||0)+event.points;
-     render();saveSeason();
-   }
+   if(event&&player){event.player=player;state.seasonStats[player]=(state.seasonStats[player]||0)+event.points;render();saveSeason();}
    closeGoalPrompt();
  }
+});
+$("goalPromptUnassigned").addEventListener("click",()=>{
+ if(pendingScoringTeam){closeGoalPrompt();}
 });
 $("goalPromptCancel").addEventListener("click",closeGoalPrompt);
 $("goalPrompt").addEventListener("click",event=>{if(event.target===$("goalPrompt"))closeGoalPrompt();});
@@ -241,23 +240,8 @@ function beginScore(team){
    pendingScoringEventId=addScore(team,"");
    $("goalPromptTitle").textContent="Who scored for "+state[team]+"?";
    const select=$("goalPromptScorer");
-   // Build the list from the season roster first; fall back to the active
-   // roster and the confirmed West Ham seed if older saved state is incomplete.
-   let players=Array.isArray(state.seasonRoster)&&state.seasonRoster.length?state.seasonRoster:(Array.isArray(state.roster)?state.roster:[]);
-   if(!players.length && state.activeGameCode===WEST_HAM_2026_CODE)players=WEST_HAM_2026_ROSTER;
-   select.replaceChildren();
-   const unassigned=document.createElement("option");
-   unassigned.value="";
-   unassigned.textContent="Unassigned";
-   select.appendChild(unassigned);
-   players.forEach(player=>{
-     const option=document.createElement("option");
-     option.value=player.name;
-     option.textContent=(player.number?"#"+player.number+" · ":"")+player.name;
-     select.appendChild(option);
-   });
-   select.value="";
-   if(!players.length)toast("No players are saved in this season roster yet.");
+   const players=state.roster||[];
+   select.innerHTML='<option value="">Choose a player…</option>'+players.map(p=>'<option value="'+escapeHtml(p.name)+'">'+(p.number?"#"+escapeHtml(p.number)+" · ":"")+escapeHtml(p.name)+'</option>').join("");
    $("goalPrompt").classList.remove("hidden");
    $("goalPrompt").setAttribute("aria-hidden","false");
    select.focus();
