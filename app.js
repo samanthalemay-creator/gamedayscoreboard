@@ -222,12 +222,13 @@ $("goalPromptSave").addEventListener("click",()=>{
  if(pendingScoringTeam&&pendingScoringEventId){
    const player=$("goalPromptScorer").value;
    const event=state.events.find(item=>item.id===pendingScoringEventId);
-   if(event&&player){event.player=player;state.seasonStats[player]=(state.seasonStats[player]||0)+event.points;render();saveSeason();}
+   if(event){
+     event.player=player;
+     if(player)state.seasonStats[player]=(state.seasonStats[player]||0)+event.points;
+     render();saveSeason();
+   }
    closeGoalPrompt();
  }
-});
-$("goalPromptUnassigned").addEventListener("click",()=>{
- if(pendingScoringTeam){closeGoalPrompt();}
 });
 $("goalPromptCancel").addEventListener("click",closeGoalPrompt);
 $("goalPrompt").addEventListener("click",event=>{if(event.target===$("goalPrompt"))closeGoalPrompt();});
@@ -241,7 +242,8 @@ function beginScore(team){
    $("goalPromptTitle").textContent="Who scored for "+state[team]+"?";
    const select=$("goalPromptScorer");
    const players=state.roster||[];
-   select.innerHTML='<option value="">Choose a player…</option>'+players.map(p=>'<option value="'+escapeHtml(p.name)+'">'+(p.number?"#"+escapeHtml(p.number)+" · ":"")+escapeHtml(p.name)+'</option>').join("");
+   select.innerHTML='<option value="">Unassigned</option>'+players.map(p=>'<option value="'+escapeHtml(p.name)+'">'+(p.number?"#"+escapeHtml(p.number)+" · ":"")+escapeHtml(p.name)+'</option>').join("");
+   select.value="";
    $("goalPrompt").classList.remove("hidden");
    $("goalPrompt").setAttribute("aria-hidden","false");
    select.focus();
