@@ -195,9 +195,12 @@ function removeGoal(team){
 $("historyList").addEventListener("click",e=>{const b=e.target.closest("[data-delete-history]");if(!b)return;const index=Number(b.dataset.deleteHistory);if(!Number.isInteger(index)||!state.history[index])return;if(!confirm("Delete this game from history? This will remove it for everyone sharing this season."))return;state.history.splice(index,1);render();save();toast("Game removed from history.");});
 $("clearHistory").addEventListener("click",()=>{if(!state.history.length){toast("Game history is already empty.");return;}if(!confirm("Clear all completed games from history? This will remove them for everyone sharing this season."))return;state.history=[];render();save();toast("Game history cleared.");});
 $("finishGame").addEventListener("click",()=>{
- if(state.finished){toast("This game is already finished.");return;}
+ // Archive only once, but always apply the reset. This also lets a second
+ // tap recover if a stale device snapshot restored the finished score.
+ if(!state.finished){
+   state.history.push({home:state.home,away:state.away,homeScore:state.scores.home,awayScore:state.scores.away,date:new Date().toLocaleDateString()});
+ }
  stopClock();
- state.history.push({home:state.home,away:state.away,homeScore:state.scores.home,awayScore:state.scores.away,date:new Date().toLocaleDateString()});
  state.finished=true;
  state.scores={home:0,away:0};
  state.period=1;
