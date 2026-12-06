@@ -13,9 +13,9 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
-let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false;
+let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false, autoReconnectStarted = false;
 const $ = (id) => document.getElementById(id);
-const state = { sport:"soccer", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, myTeamSide:"home", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false };
+const state = { sport:"soccer", activeGameCode:"", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, myTeamSide:"home", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false };
 let tick = null, seasonNameEdited = false;
 const storeKey = "gameday-scoreboard-preview-v1";
 function save(){
@@ -38,6 +38,8 @@ async function joinSharedGame(){
  const raw=$("gameCode").value.trim().toUpperCase().replace(/\s+/g,"");
  if(raw.length<6){toast("Enter a private game code with at least 6 characters."); $("gameCode").focus(); return false;}
  if(unsubscribeRoom){unsubscribeRoom();unsubscribeRoom=null;}
+ if(unsubscribeSeason){unsubscribeSeason();unsubscribeSeason=null;}
+ setConnection("Connecting · "+raw);
  roomRef=doc(db,"games",raw);
  try{
    const snap=await getDoc(roomRef);
@@ -52,6 +54,8 @@ async function joinSharedGame(){
    }
    startFreshGame=false;
    editingSetup=false;
+   state.activeGameCode=raw;
+   $("gameCode").value=raw;
    seasonRef=doc(db,"seasons",raw);
    const seasonSnap=await getDoc(seasonRef);
    if(seasonSnap.exists()){
@@ -81,12 +85,12 @@ async function joinSharedGame(){
        if(state.running && !tick){tick=setInterval(render,250);}
        if(!state.running && tick){clearInterval(tick);tick=null;}
      }
-   },e=>toast("Live sync error: "+e.message));
+   },e=>{setConnection("Connection problem · "+raw);toast("Live sync error: "+e.message);});
    setConnection("Connected · "+raw);
    $("setupNote").textContent="Shared game connected. Changes sync to everyone using this code.";
    save();
    return true;
- }catch(e){roomRef=null;toast("Could not connect: "+e.message);return false;}
+ }catch(e){roomRef=null;setConnection("Connection failed · "+raw);toast("Could not connect: "+e.message);return false;}
 }
 $("signIn").addEventListener("click",async()=>{
  const email=$("email").value.trim(),password=$("password").value;
@@ -98,14 +102,26 @@ $("createAccount").addEventListener("click",async()=>{
  try{await createUserWithEmailAndPassword(auth,email,password);toast("Account created!");}
  catch(e){toast(e.message);}
 });
-$("signOut").addEventListener("click",async()=>{if(unsubscribeRoom)unsubscribeRoom();unsubscribeRoom=null;roomRef=null;await signOut(auth);setConnection("Signed out");});
+$("signOut").addEventListener("click",async()=>{if(unsubscribeRoom)unsubscribeRoom();if(unsubscribeSeason)unsubscribeSeason();unsubscribeRoom=null;unsubscribeSeason=null;roomRef=null;seasonRef=null;await signOut(auth);setConnection("Signed out");});
 onAuthStateChanged(auth,user=>{
  currentUser=user;
  $("authStatus").textContent=user?"Signed in as "+user.email:"Sign in or create an account to share games";
  $("signOut").classList.toggle("hidden",!user);
  $("signIn").classList.toggle("hidden",!!user);
  $("createAccount").classList.toggle("hidden",!!user);
- setConnection(user?"Signed in · not connected":"Sign in required");
+ if(user){
+   if(state.activeGameCode && !autoReconnectStarted){
+     autoReconnectStarted=true;
+     $("gameCode").value=state.activeGameCode;
+     setConnection("Reconnecting · "+state.activeGameCode);
+     joinSharedGame().finally(()=>{autoReconnectStarted=false;});
+   }else if(!roomRef){setConnection("Signed in · not connected");}
+ }else{
+   setConnection("Sign in required");
+   if(unsubscribeRoom)unsubscribeRoom();
+   if(unsubscribeSeason)unsubscribeSeason();
+   unsubscribeRoom=null;unsubscribeSeason=null;roomRef=null;seasonRef=null;
+ }
 });
 function toast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
 function ordinal(n){return n===1?"1st":n===2?"2nd":n===3?"3rd":n+"th";}
@@ -174,5 +190,5 @@ $("historyList").addEventListener("click",e=>{const b=e.target.closest("[data-de
 $("clearHistory").addEventListener("click",()=>{if(!state.history.length){toast("Game history is already empty.");return;}if(!confirm("Clear all completed games from history? This will remove them for everyone sharing this season."))return;state.history=[];render();save();toast("Game history cleared.");});
 $("finishGame").addEventListener("click",()=>{stopClock();state.history.push({home:state.home,away:state.away,homeScore:state.scores.home,awayScore:state.scores.away,date:new Date().toLocaleDateString()});state.finished=true;save();render();toast("Final score saved to game history.");});
 $("newGame").addEventListener("click",()=>{stopClock();startFreshGame=true;$("setupPanel").classList.remove("hidden");$("homeName").value=state.home;$("awayName").value=state.away;$("seasonName").value=state.seasonName;});
-try{const saved=JSON.parse(localStorage.getItem(storeKey)||"null");if(saved){Object.assign(state,saved);if(typeof saved.elapsed!=="number")state.elapsed=0;$("homeName").value=state.home;$("awayName").value=state.away;$("periodCount").value=state.periodCount;$("seasonName").value=state.seasonName;if(state.events||state.scores.home||state.scores.away){$("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");}render();}}catch(e){console.warn("Could not restore saved game",e);}
+try{const saved=JSON.parse(localStorage.getItem(storeKey)||"null");if(saved){Object.assign(state,saved);if(!state.activeGameCode)state.activeGameCode="";if(state.activeGameCode)$("gameCode").value=state.activeGameCode;if(typeof saved.elapsed!=="number")state.elapsed=0;$("homeName").value=state.home;$("awayName").value=state.away;$("periodCount").value=state.periodCount;$("seasonName").value=state.seasonName;if(state.events||state.scores.home||state.scores.away){$("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");}render();}}catch(e){console.warn("Could not restore saved game",e);}
 if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
