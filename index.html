@@ -19,7 +19,7 @@
     <section class="panel scoreboard-panel" id="scoreboardPanel">
       <div class="live-header"><span class="live-pill" id="gameStatus"><i></i> GAME IN PROGRESS</span><button class="text-button" id="editSetup">Season settings</button></div>
       <div class="clock-card">
-        <div><div class="clock" id="clock">00:00</div><p class="clock-state" id="clockState">Ready when you are</p></div>
+        <div><div class="clock" id="clock">00:00</div><div class="clock-subrow"><p class="clock-state" id="clockState">Ready when you are</p><div class="half-picker"><span>HALF</span><button type="button" id="halfToggle" aria-label="Change half">1</button></div></div></div>
         <div class="clock-actions"><button class="primary" id="clockToggle">▶ Start clock</button><button class="quiet" id="clockReset">Reset clock</button></div>
       </div>
       <div class="end-row">
@@ -31,7 +31,7 @@
       </div>
             <div class="scoreboard">
         <div class="team-score"><span class="team-label">HOME</span><h2 id="homeDisplay" class="editable-team" contenteditable="true" role="textbox" aria-label="Edit home team name" spellcheck="false">Home Team</h2><div class="score" id="homeScore">0</div></div>
-        <div class="versus"><span>VS</span><div class="divider"></div><span class="period-label" id="periodDisplay">1st Half</span></div>
+        <div class="versus"><span>VS</span><div class="divider"></div></div>
         <div class="team-score"><span class="team-label">AWAY</span><h2 id="awayDisplay" class="editable-team" contenteditable="true" role="textbox" aria-label="Edit away team name" spellcheck="false">Away Team</h2><div class="score" id="awayScore">0</div></div>
       </div>
       <div class="quick-scoring">
@@ -46,7 +46,7 @@
           <div class="goal-actions"><button class="score-button" data-team="away">＋ Add goal</button><button class="undo-goal" data-undo-team="away" aria-label="Remove one away goal" title="Remove one away goal">−</button></div>
         </div>
       </div>
-      <div class="period-actions"><button class="quiet" id="prevPeriod">← Previous</button><strong id="periodCountDisplay">Period 1 of 2</strong><button class="quiet" id="nextPeriod">Next →</button></div>
+      
       <section class="timeline-section"><div class="section-heading"><div><p class="eyebrow">PLAY BY PLAY</p><h3>Scoring timeline</h3></div><button class="text-button" id="undoScore">Undo last</button></div><div id="timeline" class="timeline"><p class="empty">Scores will appear here as the game unfolds.</p></div></section>
       <div class="lower-grid">
         <section><div class="section-heading"><div><p class="eyebrow">SEASON ROSTER</p><h3>Players & season goals</h3></div></div><div class="roster-add"><input id="playerName" placeholder="Player name" maxlength="32"><input id="playerNumber" placeholder="#" maxlength="3" inputmode="numeric"><button class="icon-button" id="addPlayer" aria-label="Add player">＋</button></div><div id="rosterList" class="roster-list"><p class="empty">Add players to track who scores.</p></div></section>
