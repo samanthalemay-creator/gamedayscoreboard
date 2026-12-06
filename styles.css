@@ -100,3 +100,18 @@
 .password-field>label{flex:1;min-width:0}
 .password-toggle{flex:0 0 auto;margin:0 0 9px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;background:transparent;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
 .password-toggle:focus-visible{outline:2px solid var(--gold,#e5b832);outline-offset:2px}
+
+
+/* Place the 1/2 half switch directly beneath Start clock; no visible HALF label */
+.clock-card{align-items:center}
+.clock-actions{align-items:center;gap:9px}
+.clock-start-stack{display:flex;flex-direction:column;align-items:center;gap:6px}
+.clock-start-stack>.primary{min-width:118px}
+.clock-start-stack .half-picker{padding:0;border:0;background:transparent}
+.clock-start-stack .half-picker button{width:32px;height:27px;border-radius:7px;font-size:14px;line-height:1}
+@media(max-width:520px){
+  .clock-card{align-items:center}
+  .clock-actions{gap:6px}
+  .clock-start-stack>.primary{min-width:0;white-space:nowrap;padding:8px 9px}
+  .clock-start-stack .half-picker button{width:34px;height:27px}
+}
