@@ -70,16 +70,18 @@ async function joinSharedGame(){
      detectOurTeamSide();syncOurRoster();
      if(seasonNameEdited||!seasonData.seasonTeamName) await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }else{
-     state.seasonName=$("seasonName").value.trim()||"Soccer Season";
-     state.seasonRoster=[];
-     state.seasonStats={};
-     state.roster=[];
-     state.seasonTeamName=state[state.myTeamSide]||state.home;
+     // Do not discard a roster already present in local state if the season
+     // document is temporarily missing or unavailable during reconnect.
+     state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";
+     state.seasonRoster=Array.isArray(state.seasonRoster)?state.seasonRoster:[];
+     state.seasonStats=state.seasonStats||{};
+     state.seasonTeamName=state.seasonTeamName||state[state.myTeamSide]||state.home;
+     syncOurRoster();
      await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }
    $("seasonName").value=state.seasonName;seasonNameEdited=false;detectOurTeamSide();syncOurRoster();render();
    if(unsubscribeSeason)unsubscribeSeason();
-   unsubscribeSeason=onSnapshot(seasonRef,s=>{if(s.exists()&&!applyingRemote){const d=s.data();applyingRemote=true;state.seasonName=d.seasonName||state.seasonName;state.seasonTeamName=d.seasonTeamName||state.seasonTeamName;state.seasonRoster=d.seasonRoster||[];state.seasonStats=d.seasonStats||{};detectOurTeamSide();syncOurRoster();applyingRemote=false;render();}},e=>toast("Season sync error: "+e.message));
+   unsubscribeSeason=onSnapshot(seasonRef,s=>{if(s.exists()&&!applyingRemote){const d=s.data();applyingRemote=true;state.seasonName=d.seasonName||state.seasonName;state.seasonTeamName=d.seasonTeamName||state.seasonTeamName;const incomingRoster=Array.isArray(d.seasonRoster)?d.seasonRoster:[];if(incomingRoster.length||!state.seasonRoster.length)state.seasonRoster=incomingRoster;state.seasonStats=d.seasonStats||state.seasonStats||{};detectOurTeamSide();syncOurRoster();applyingRemote=false;render();}},e=>toast("Season sync error: "+e.message));
    unsubscribeRoom=onSnapshot(roomRef,s=>{
      if(s.exists() && !applyingRemote){
        const remote=s.data();
