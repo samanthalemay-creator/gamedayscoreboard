@@ -15,7 +15,7 @@ const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
 let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false;
 const $ = (id) => document.getElementById(id);
-const state = { sport:"soccer", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false };
+const state = { sport:"soccer", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, myTeamSide:"home", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false };
 let tick = null, seasonNameEdited = false;
 const storeKey = "gameday-scoreboard-preview-v1";
 function save(){
@@ -25,6 +25,7 @@ function save(){
  }
 }
 function setConnection(message){ const el=$("connection"); if(el) el.querySelector("span").textContent=message; }
+function syncOurRoster(){state.roster=state.seasonRoster.map(p=>({...p,team:state.myTeamSide}));}
 function saveSeason(){if(seasonRef && currentUser && !applyingRemote){setDoc(seasonRef,{seasonName:state.seasonName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()}).catch(e=>toast("Season save error: "+e.message));}save();}
 async function joinSharedGame(){
  if(!currentUser){toast("Please sign in or create an account above first."); $("authPanel").scrollIntoView({behavior:"smooth",block:"center"}); $("email").focus(); return false;}
@@ -50,7 +51,7 @@ async function joinSharedGame(){
    if(seasonSnap.exists()){
      const seasonData=seasonSnap.data();
      state.seasonName=seasonNameEdited?($("seasonName").value.trim()||seasonData.seasonName||state.seasonName):(seasonData.seasonName||state.seasonName);
-     state.seasonRoster=(seasonData.seasonRoster||[]).map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));state.seasonStats=seasonData.seasonStats||{};
+     state.seasonRoster=(seasonData.seasonRoster||[]).map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));state.seasonStats=seasonData.seasonStats||{};syncOurRoster();
      if(seasonNameEdited) await setDoc(seasonRef,{seasonName:state.seasonName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }else{
      state.seasonName=$("seasonName").value.trim()||"Soccer Season";
@@ -59,9 +60,9 @@ async function joinSharedGame(){
      state.roster=[];
      await setDoc(seasonRef,{seasonName:state.seasonName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }
-   $("seasonName").value=state.seasonName;seasonNameEdited=false;if(!state.roster.length)state.roster=[...state.seasonRoster];render();
+   $("seasonName").value=state.seasonName;seasonNameEdited=false;syncOurRoster();$("myTeamSide").value=state.myTeamSide;render();
    if(unsubscribeSeason)unsubscribeSeason();
-   unsubscribeSeason=onSnapshot(seasonRef,s=>{if(s.exists()&&!applyingRemote){const d=s.data();applyingRemote=true;state.seasonName=d.seasonName||state.seasonName;state.seasonRoster=d.seasonRoster||[];state.seasonStats=d.seasonStats||{};state.roster=[...state.seasonRoster];applyingRemote=false;render();}},e=>toast("Season sync error: "+e.message));
+   unsubscribeSeason=onSnapshot(seasonRef,s=>{if(s.exists()&&!applyingRemote){const d=s.data();applyingRemote=true;state.seasonName=d.seasonName||state.seasonName;state.seasonRoster=d.seasonRoster||[];state.seasonStats=d.seasonStats||{};syncOurRoster();applyingRemote=false;render();}},e=>toast("Season sync error: "+e.message));
    unsubscribeRoom=onSnapshot(roomRef,s=>{
      if(s.exists() && !applyingRemote){
        const remote=s.data(); applyingRemote=true;
@@ -116,11 +117,11 @@ function render(){
   ["home","away"].forEach(team=>{
     const select=$("scorer"+(team==="home"?"Home":"Away"));
     const previous=select.value;
-    const players=state.roster.filter(p=>p.team===team);
+    const players=team===state.myTeamSide?state.roster:[];
     select.innerHTML='<option value="">Unassigned scorer</option>'+players.map(p=>'<option value="'+escapeHtml(p.name)+'">'+(p.number?"#"+escapeHtml(p.number)+" · ":"")+escapeHtml(p.name)+'</option>').join("");
     if(players.some(p=>p.name===previous)) select.value=previous;
   });
-  $("rosterList").innerHTML=state.roster.length?state.roster.map((p,i)=>'<div class="roster-item"><span><b>#'+escapeHtml(p.number||"—")+'</b> '+escapeHtml(p.name)+' <span class="player-meta">· '+(p.team==="home"?escapeHtml(state.home):escapeHtml(state.away))+' · '+(state.seasonStats[p.name]||0)+' season goals</span></span><button class="text-button" data-remove="'+i+'">Remove</button></div>').join(""):'<p class="empty">Add players to your season roster.</p>';
+  $("rosterList").innerHTML=state.roster.length?state.roster.map((p,i)=>'<div class="roster-item"><span><b>#'+escapeHtml(p.number||"—")+'</b> '+escapeHtml(p.name)+' <span class="player-meta">· '+(state.seasonStats[p.name]||0)+' season goals</span></span><button class="text-button" data-remove="'+i+'">Remove</button></div>').join(""):'<p class="empty">Add players to your season roster.</p>';
   $("timeline").innerHTML=state.events.length?[...state.events].reverse().map((e)=>'<div class="timeline-item"><div><strong>'+escapeHtml(e.team==="home"?state.home:state.away)+' · '+escapeHtml(e.player||"Unassigned scorer")+'</strong><div class="event-meta">'+escapeHtml(e.period)+' · '+e.time+'</div></div><b>+'+e.points+'</b></div>').join(""):'<p class="empty">Scores will appear here as the game unfolds.</p>';
   $("historyList").innerHTML=state.history.length?[...state.history].map((h,i)=>({h,i})).reverse().map(({h,i})=>'<div class="history-item"><div><b>'+escapeHtml(h.home)+' vs '+escapeHtml(h.away)+'</b><div class="history-date">'+escapeHtml(h.date)+'</div></div><div class="history-actions"><div class="history-score">'+h.homeScore+' – '+h.awayScore+'</div><button class="text-button danger-text" data-delete-history="'+i+'" aria-label="Delete this game from history">Delete</button></div></div>').join(''):'<p class="empty">Completed games will show up here.</p>';
 }
@@ -129,7 +130,7 @@ function stopClock(){if(state.running)state.elapsed=elapsedNow();state.running=f
 function resetClock(){stopClock();state.elapsed=0;render();save();}
 function openGame(){
  state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";state.home=$("homeName").value.trim()||"Home Team";state.away=$("awayName").value.trim()||"Away Team";
- state.periodCount=Math.max(1,Math.min(8,Number($("periodCount").value)||2));
+ state.myTeamSide=$("myTeamSide").value==="away"?"away":"home";syncOurRoster();state.periodCount=Math.max(1,Math.min(8,Number($("periodCount").value)||2));
  state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.clockStartedAt=null;state.events=[];state.roster=[...state.seasonRoster];state.finished=false;stopClock();
  $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();saveSeason();
 }
@@ -137,7 +138,7 @@ function openGame(){
 $("seasonName").addEventListener("input",()=>{seasonNameEdited=true;});
 $("startGame").addEventListener("click",async()=>{ const button=$("startGame"); button.disabled=true; button.textContent="Connecting…"; try { await joinSharedGame(); } finally { button.disabled=false; button.innerHTML="Open scoreboard <span>→</span>"; }});
 $("resetGame").addEventListener("click",()=>{localStorage.removeItem(storeKey);location.reload();});
-$("editSetup").addEventListener("click",()=>{editingSetup=true;$("homeName").value=state.home;$("awayName").value=state.away;$("setupPanel").classList.remove("hidden");$("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});});
+$("editSetup").addEventListener("click",()=>{editingSetup=true;$("homeName").value=state.home;$("awayName").value=state.away;$("myTeamSide").value=state.myTeamSide||"home";$("setupPanel").classList.remove("hidden");$("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});});
 document.querySelectorAll(".score-button").forEach(b=>b.addEventListener("click",()=>addScore(b.dataset.team)));
 function addScore(team){
  const player=$("scorer"+(team==="home"?"Home":"Away")).value;
@@ -148,8 +149,8 @@ $("clockToggle").addEventListener("click",()=>{if(state.running){stopClock();}el
 $("clockReset").addEventListener("click",resetClock);
 $("nextPeriod").addEventListener("click",()=>{stopClock();if(state.period<state.periodCount){state.period++;resetClock();}else toast("This is the final period.");render();save();});
 $("prevPeriod").addEventListener("click",()=>{stopClock();if(state.period>1){state.period--;resetClock();}render();save();});
-$("addPlayer").addEventListener("click",()=>{const name=$("playerName").value.trim();if(!name){toast("Enter a player name first.");return;}const player={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,number:$("playerNumber").value.trim(),team:$("rosterTeam").value};state.roster.push(player);state.seasonRoster.push(player);$("playerName").value="";$("playerNumber").value="";render();saveSeason();});
-$("rosterList").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){const removed=state.roster.splice(Number(b.dataset.remove),1)[0];if(removed)state.seasonRoster=state.seasonRoster.filter(p=>p.id!==removed.id);render();saveSeason();}});
+$("addPlayer").addEventListener("click",()=>{const name=$("playerName").value.trim();if(!name){toast("Enter a player name first.");return;}const player={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,number:$("playerNumber").value.trim()};state.seasonRoster.push(player);syncOurRoster();$("playerName").value="";$("playerNumber").value="";render();saveSeason();});
+$("rosterList").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){const removed=state.roster.splice(Number(b.dataset.remove),1)[0];if(removed)state.seasonRoster=state.seasonRoster.filter(p=>p.id!==removed.id);syncOurRoster();render();saveSeason();}});
 $("undoScore").addEventListener("click",()=>{const e=state.events.pop();if(!e){toast("Nothing to undo.");return;}state.scores[e.team]=Math.max(0,state.scores[e.team]-e.points);if(e.player)state.seasonStats[e.player]=Math.max(0,(state.seasonStats[e.player]||0)-e.points);render();saveSeason();toast("Last score removed.");});
 document.querySelectorAll("[data-undo-team]").forEach(b=>b.addEventListener("click",()=>removeGoal(b.dataset.undoTeam)));
 function removeGoal(team){
@@ -164,5 +165,5 @@ $("historyList").addEventListener("click",e=>{const b=e.target.closest("[data-de
 $("clearHistory").addEventListener("click",()=>{if(!state.history.length){toast("Game history is already empty.");return;}if(!confirm("Clear all completed games from history? This will remove them for everyone sharing this season."))return;state.history=[];render();save();toast("Game history cleared.");});
 $("finishGame").addEventListener("click",()=>{stopClock();state.history.push({home:state.home,away:state.away,homeScore:state.scores.home,awayScore:state.scores.away,date:new Date().toLocaleDateString()});state.finished=true;save();render();toast("Final score saved to game history.");});
 $("newGame").addEventListener("click",()=>{stopClock();startFreshGame=true;$("setupPanel").classList.remove("hidden");$("homeName").value=state.home;$("awayName").value=state.away;$("seasonName").value=state.seasonName;});
-try{const saved=JSON.parse(localStorage.getItem(storeKey)||"null");if(saved){Object.assign(state,saved);if(typeof saved.elapsed!=="number")state.elapsed=0;$("homeName").value=state.home;$("awayName").value=state.away;$("periodCount").value=state.periodCount;$("seasonName").value=state.seasonName;if(state.events||state.scores.home||state.scores.away){$("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");}render();}}catch(e){console.warn("Could not restore saved game",e);}
+try{const saved=JSON.parse(localStorage.getItem(storeKey)||"null");if(saved){Object.assign(state,saved);if(typeof saved.elapsed!=="number")state.elapsed=0;$("homeName").value=state.home;$("awayName").value=state.away;$("periodCount").value=state.periodCount;$("seasonName").value=state.seasonName;$("myTeamSide").value=state.myTeamSide||"home";if(state.events||state.scores.home||state.scores.away){$("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");}render();}}catch(e){console.warn("Could not restore saved game",e);}
 if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
