@@ -17,6 +17,8 @@ let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null
 const $ = (id) => document.getElementById(id);
 const state = { sport:"soccer", activeGameCode:"", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, myTeamSide:"home", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false, finishedAt:0 };
 let tick = null, seasonNameEdited = false;
+const WEST_HAM_2026_CODE="WESTHAM2026";
+const WEST_HAM_2026_ROSTER=["Max LeMay","Avery Close","Axel Heavirland","Jackson Appleby","Luciano Maida","Dominic Pappas","AJ Reich","Sam Renninger","Asher Sorvik","Jace Stuermer","Declan Ward","Micah White","Oliver Brunder","Caden Eliason","Noah Moreno","Julian Robinson","Nico Ronstrom"].map((name,i)=>({id:"westham-2026-"+(i+1),name,number:""}));
 const storeKey = "gameday-scoreboard-preview-v1";
 function save(){
  localStorage.setItem(storeKey, JSON.stringify(state));
@@ -64,18 +66,21 @@ async function joinSharedGame(){
    const seasonSnap=await getDoc(seasonRef);
    if(seasonSnap.exists()){
      const seasonData=seasonSnap.data();
-     state.seasonName=seasonNameEdited?($("seasonName").value.trim()||seasonData.seasonName||state.seasonName):(seasonData.seasonName||state.seasonName);
-     state.seasonRoster=(seasonData.seasonRoster||[]).map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));state.seasonStats=seasonData.seasonStats||{};
-     state.seasonTeamName=seasonData.seasonTeamName||state[state.myTeamSide]||"";
+     state.seasonName=raw===WEST_HAM_2026_CODE?"West Ham 2026":(seasonNameEdited?($("seasonName").value.trim()||seasonData.seasonName||state.seasonName):(seasonData.seasonName||state.seasonName));
+     state.seasonRoster=(seasonData.seasonRoster||[]).map((p,i)=>({...p,id:p.id||String(i)+"-"+p.name}));
+     // Seed this confirmed season only if its saved roster is still empty.
+     if(raw===WEST_HAM_2026_CODE&&!state.seasonRoster.length)state.seasonRoster=WEST_HAM_2026_ROSTER.map(p=>({...p}));
+     state.seasonStats=seasonData.seasonStats||{};
+     state.seasonTeamName=seasonData.seasonTeamName||(raw===WEST_HAM_2026_CODE?"West Ham":state[state.myTeamSide]||"");
      detectOurTeamSide();syncOurRoster();
-     if(seasonNameEdited||!seasonData.seasonTeamName) await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
+     if(seasonNameEdited||!seasonData.seasonTeamName||raw===WEST_HAM_2026_CODE&&!(seasonData.seasonRoster||[]).length) await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }else{
      // Do not discard a roster already present in local state if the season
      // document is temporarily missing or unavailable during reconnect.
-     state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";
-     state.seasonRoster=Array.isArray(state.seasonRoster)?state.seasonRoster:[];
+     state.seasonName=raw===WEST_HAM_2026_CODE?"West Ham 2026":$("seasonName").value.trim()||state.seasonName||"Soccer Season";
+     state.seasonRoster=raw===WEST_HAM_2026_CODE?WEST_HAM_2026_ROSTER.map(p=>({...p})):(Array.isArray(state.seasonRoster)?state.seasonRoster:[]);
      state.seasonStats=state.seasonStats||{};
-     state.seasonTeamName=state.seasonTeamName||state[state.myTeamSide]||state.home;
+     state.seasonTeamName=raw===WEST_HAM_2026_CODE?"West Ham":state.seasonTeamName||state[state.myTeamSide]||state.home;
      syncOurRoster();
      await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }
