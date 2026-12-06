@@ -40,6 +40,7 @@
           <button class="finish-button" id="finishGame"><span class="action-icon">✓</span><span><b>Finish game</b><small>Save final score</small></span></button>
           <button class="new-game-button" id="newGame"><span class="action-icon">＋</span><span><b>New game</b><small>Start a fresh match</small></span></button>
         </div>
+        <div class="subtract-row" aria-label="Subtract a goal"><button type="button" class="subtract-goal" data-undo-team="home">− Subtract home goal</button><button type="button" class="subtract-goal" data-undo-team="away">− Subtract away goal</button></div>
       </div>
       <div class="goal-prompt hidden" id="goalPrompt" aria-hidden="true">
         <div class="goal-prompt-card" role="dialog" aria-modal="true" aria-labelledby="goalPromptTitle">
@@ -54,19 +55,6 @@
           <button class="text-button goal-prompt-cancel" id="goalPromptCancel" type="button">Cancel</button>
         </div>
       </div>
-      <div class="quick-scoring">
-        <div class="quick-score-team">
-          <label for="scorerHome">HOME SCORER</label>
-          <select id="scorerHome"><option value="">Unassigned scorer</option></select>
-          <div class="goal-actions"><button class="score-button" data-team="home">＋ Add goal</button><button class="undo-goal" data-undo-team="home" aria-label="Remove one home goal" title="Remove one home goal">−</button></div>
-        </div>
-        <div class="quick-score-team">
-          <label for="scorerAway">AWAY SCORER</label>
-          <select id="scorerAway"><option value="">Unassigned scorer</option></select>
-          <div class="goal-actions"><button class="score-button" data-team="away">＋ Add goal</button><button class="undo-goal" data-undo-team="away" aria-label="Remove one away goal" title="Remove one away goal">−</button></div>
-        </div>
-      </div>
-      
       <section class="timeline-section"><div class="section-heading"><div><p class="eyebrow">PLAY BY PLAY</p><h3>Scoring timeline</h3></div><button class="text-button" id="undoScore">Undo last</button></div><div id="timeline" class="timeline"><p class="empty">Scores will appear here as the game unfolds.</p></div></section>
       <div class="lower-grid">
         <section><div class="section-heading"><div><p class="eyebrow">SEASON ROSTER</p><h3>Players & season goals</h3></div></div><div class="roster-add"><input id="playerName" placeholder="Player name" maxlength="32"><input id="playerNumber" placeholder="#" maxlength="3" inputmode="numeric"><button class="icon-button" id="addPlayer" aria-label="Add player">＋</button></div><div id="rosterList" class="roster-list"><p class="empty">Add players to track who scores.</p></div></section>
