@@ -229,19 +229,25 @@ $("editSetup").addEventListener("click",()=>{editingSetup=true;$("seasonName").v
  score.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();beginScore(team);}});
 });
 $("goalPromptSave").addEventListener("click",()=>{
- if(pendingScoringTeam){addScore(pendingScoringTeam,$("goalPromptScorer").value);closeGoalPrompt();}
+ if(pendingScoringTeam&&pendingScoringEventId){
+   const player=$("goalPromptScorer").value;
+   const event=state.events.find(item=>item.id===pendingScoringEventId);
+   if(event&&player){event.player=player;state.seasonStats[player]=(state.seasonStats[player]||0)+event.points;render();saveSeason();}
+   closeGoalPrompt();
+ }
 });
 $("goalPromptUnassigned").addEventListener("click",()=>{
- if(pendingScoringTeam){addScore(pendingScoringTeam,"");closeGoalPrompt();}
+ if(pendingScoringTeam){closeGoalPrompt();}
 });
 $("goalPromptCancel").addEventListener("click",closeGoalPrompt);
 $("goalPrompt").addEventListener("click",event=>{if(event.target===$("goalPrompt"))closeGoalPrompt();});
 
 document.querySelectorAll(".score-button").forEach(b=>b.addEventListener("click",()=>addScore(b.dataset.team)));
-let pendingScoringTeam=null;
+let pendingScoringTeam=null, pendingScoringEventId=null;
 function beginScore(team){
  if(team===state.myTeamSide){
    pendingScoringTeam=team;
+   pendingScoringEventId=addScore(team,"");
    $("goalPromptTitle").textContent="Who scored for "+state[team]+"?";
    const select=$("goalPromptScorer");
    const players=state.roster||[];
@@ -257,11 +263,13 @@ function closeGoalPrompt(){
  $("goalPrompt").classList.add("hidden");
  $("goalPrompt").setAttribute("aria-hidden","true");
  pendingScoringTeam=null;
+ pendingScoringEventId=null;
 }
 function addScore(team, playerOverride){
  const player=typeof playerOverride==="string"?playerOverride:$("scorer"+(team==="home"?"Home":"Away")).value;
  const points=1;state.scores[team]+=points;
- state.events.push({team,player,points,period:periodName(),time:$("clock").textContent});if(player)state.seasonStats[player]=(state.seasonStats[player]||0)+1;render();saveSeason();
+ const eventId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2);
+ state.events.push({id:eventId,team,player,points,period:periodName(),time:$("clock").textContent});if(player)state.seasonStats[player]=(state.seasonStats[player]||0)+1;render();saveSeason();return eventId;
 }
 $("clockToggle").addEventListener("click",()=>{if(state.running){stopClock();}else{state.running=true;state.clockStartedAt=Date.now();if(tick)clearInterval(tick);tick=setInterval(render,250);}render();save();});
 $("clockReset").addEventListener("click",resetClock);
