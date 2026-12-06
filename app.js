@@ -111,11 +111,16 @@ $("signIn").addEventListener("click",async()=>{
  try{await signInWithEmailAndPassword(auth,email,password);toast("Signed in.");}
  catch(e){toast(e.message);}
 });
-$("togglePassword").addEventListener("click",()=>{
- const field=$("password"),show=field.type==="password";
- field.type=show?"text":"password";
- $("togglePassword").textContent=show?"Hide":"Show";
- $("togglePassword").setAttribute("aria-pressed",String(show));
+$("togglePassword").addEventListener("click",event=>{
+ event.preventDefault();
+ event.stopPropagation();
+ const field=$("password");
+ const button=$("togglePassword");
+ const showing=field.getAttribute("type")==="password";
+ field.setAttribute("type",showing?"text":"password");
+ button.replaceChildren(document.createTextNode(showing?"Hide":"Show"));
+ button.setAttribute("aria-pressed",showing?"true":"false");
+ button.setAttribute("aria-label",showing?"Hide password":"Show password");
 });
 $("forgotPassword").addEventListener("click",async()=>{
  const email=$("email").value.trim();
