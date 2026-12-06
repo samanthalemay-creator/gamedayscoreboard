@@ -140,3 +140,26 @@
 .goal-prompt-actions button{min-width:0;padding:11px 8px}
 .goal-prompt-cancel{display:block;margin:13px auto 0}
 @media(max-width:520px){.goal-prompt-card{padding:21px}}
+
+/* Unified live match display: clock and scores in one card */
+.match-display-card{overflow:hidden;background:var(--navy);border-radius:16px;padding:10px 18px 8px;margin:0 0 14px;color:#fff}
+.match-display-card .clock-card{background:transparent;border-radius:0;padding:5px 0 12px;margin:0;border-bottom:1px solid #ffffff26}
+.match-display-card .clock-state{color:#d5c9df}
+.match-display-card .clock-actions .quiet{background:#624879;color:#fff}
+.match-display-card .scoreboard{padding:15px 0 14px}
+.match-display-card .team-label{color:#e0c96f}
+.match-display-card .team-score h2{color:#fff}
+.match-display-card .editable-team:focus{background:#624879;box-shadow:0 0 0 2px var(--orange)}
+.match-display-card .editable-team:empty:before{color:#c9bbd4}
+.match-display-card .score{color:#fff}
+.match-display-card .versus{color:#d5c9df}
+.match-display-card .divider{background:#ffffff35}
+.end-row{margin:0 0 16px}
+@media(max-width:520px){
+ .match-display-card{padding:9px 12px 7px;border-radius:13px}
+ .match-display-card .clock-card{gap:7px;padding:4px 0 10px}
+ .match-display-card .clock-actions{gap:6px}
+ .match-display-card .scoreboard{grid-template-columns:1fr 30px 1fr;padding:13px 0 10px}
+ .match-display-card .score{font-size:clamp(58px,16vw,82px)}
+ .match-display-card .team-score h2{font-size:clamp(13px,3.5vw,18px);padding-left:1px;padding-right:1px}
+}
