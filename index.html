@@ -54,17 +54,11 @@
     </section>
     <section class="panel history-panel"><div class="section-heading"><div><p class="eyebrow">THE SEASON SO FAR</p><h2>Game history</h2></div><button class="text-button danger-text" id="clearHistory">Clear history</button></div><div id="historyList" class="history-list"><p class="empty">Completed games will show up here.</p></div></section>
     <section class="panel setup-panel" id="setupPanel">
-      <div class="section-heading"><div><p class="eyebrow">GET STARTED</p><h2>Set up your game</h2></div><span class="step">01 / GAME</span></div>
-      <div class="season-name-field"><label>SEASON NAME<input id="seasonName" maxlength="48" value="Spring Soccer" placeholder="e.g. Max Spring Soccer 2027"></label></div>
-      <div class="team-grid">
-        <label>HOME TEAM<input id="homeName" maxlength="32" value="Home Team" placeholder="Home team"></label>
-        <label>AWAY TEAM<input id="awayName" maxlength="32" value="Away Team" placeholder="Away team"></label>
-        <p class="small-note" style="grid-column:1/-1;margin:0">Your season roster follows your team name automatically, whether it plays Home or Away. Just update the opponent name for each game.</p>
-      </div>
-      <div class="team-grid compact">
-        <input id="periodCount" type="hidden" value="2">
-      </div>
-      <label class="full">SHARED SEASON CODE <span class="hint">Create one private code for this season and use it for every game</span><input id="gameCode" maxlength="24" value="" placeholder="Create a private code (6+ characters)" autocomplete="off"></label>
+      <div class="section-heading"><div><p class="eyebrow">SEASON SETTINGS</p><h2>Set up your season</h2></div><span class="step">01 / SEASON</span></div>
+      <div class="season-name-field"><label>SEASON NAME<input id="seasonName" maxlength="48" value="West Ham 2026" placeholder="e.g. Max Spring Soccer 2027"></label></div>
+      <div class="season-name-field"><label>MAX’S TEAM NAME<input id="seasonTeamName" maxlength="32" value="West Ham" placeholder="e.g. West Ham"></label><p class="small-note">This identifies Max’s team and connects his roster and season goals. You can change it when he joins a new team.</p></div>
+      <input id="periodCount" type="hidden" value="2">
+      <label class="full">SHARED SEASON CODE <span class="hint">Use the same private code for every game this season</span><input id="gameCode" maxlength="24" value="WESTHAM2026" placeholder="Create a private code (6+ characters)" autocomplete="off"></label>
       <div class="button-row"><button class="primary" id="startGame">Open scoreboard <span>→</span></button><button class="quiet" id="resetGame">Reset</button></div>
       <p class="small-note" id="setupNote">Preview mode saves on this device. Connect Firebase to turn on live sharing between phones.</p>
     </section>
