@@ -34,6 +34,19 @@
         <div class="versus"><span>VS</span><div class="divider"></div></div>
         <div class="team-score"><span class="team-label">AWAY</span><h2 id="awayDisplay" class="editable-team" contenteditable="true" role="textbox" aria-label="Edit away team name" spellcheck="false">Away Team</h2><div class="score" id="awayScore">0</div></div>
       </div>
+      <div class="goal-prompt hidden" id="goalPrompt" aria-hidden="true">
+        <div class="goal-prompt-card" role="dialog" aria-modal="true" aria-labelledby="goalPromptTitle">
+          <p class="eyebrow">GOAL RECORDED</p>
+          <h3 id="goalPromptTitle">Who scored?</h3>
+          <label for="goalPromptScorer">SCORER</label>
+          <select id="goalPromptScorer"><option value="">Choose a player…</option></select>
+          <div class="goal-prompt-actions">
+            <button class="primary" id="goalPromptSave" type="button">Save scorer</button>
+            <button class="quiet" id="goalPromptUnassigned" type="button">Unassigned</button>
+          </div>
+          <button class="text-button goal-prompt-cancel" id="goalPromptCancel" type="button">Cancel</button>
+        </div>
+      </div>
       <div class="quick-scoring">
         <div class="quick-score-team">
           <label for="scorerHome">HOME SCORER</label>
