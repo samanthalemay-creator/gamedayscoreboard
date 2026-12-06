@@ -131,7 +131,7 @@ function resetClock(){stopClock();state.elapsed=0;render();save();}
 function openGame(){
  state.seasonName=$("seasonName").value.trim()||state.seasonName||"Soccer Season";state.home=$("homeName").value.trim()||"Home Team";state.away=$("awayName").value.trim()||"Away Team";
  state.myTeamSide=$("myTeamSide").value==="away"?"away":"home";syncOurRoster();state.periodCount=Math.max(1,Math.min(8,Number($("periodCount").value)||2));
- state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.clockStartedAt=null;state.events=[];state.roster=[...state.seasonRoster];state.finished=false;stopClock();
+ state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.clockStartedAt=null;state.events=[];syncOurRoster();state.finished=false;stopClock();
  $("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");render();saveSeason();
 }
 
