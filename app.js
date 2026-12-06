@@ -111,6 +111,12 @@ $("signIn").addEventListener("click",async()=>{
  try{await signInWithEmailAndPassword(auth,email,password);toast("Signed in.");}
  catch(e){toast(e.message);}
 });
+$("togglePassword").addEventListener("click",()=>{
+ const field=$("password"),show=field.type==="password";
+ field.type=show?"text":"password";
+ $("togglePassword").textContent=show?"Hide":"Show";
+ $("togglePassword").setAttribute("aria-pressed",String(show));
+});
 $("forgotPassword").addEventListener("click",async()=>{
  const email=$("email").value.trim();
  if(!email){toast("Enter your email address first.");$("email").focus();return;}
