@@ -115,3 +115,12 @@
   .clock-start-stack>.primary{min-width:0;white-space:nowrap;padding:8px 9px}
   .clock-start-stack .half-picker button{width:34px;height:27px}
 }
+
+
+/* Keep the compact number-only half switch immediately to the right of the time */
+.clock-readout{display:flex;align-items:center;gap:12px}
+.clock-time-group{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.clock-readout .half-picker{display:flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent}
+.clock-readout .half-picker button{width:34px;height:34px;border:2px solid #f0ca4e;border-radius:9px;background:#e5b832;color:#38204f;font-size:17px;font-weight:800;touch-action:manipulation;cursor:pointer;box-shadow:0 2px 0 #b68c20}
+.clock-readout .half-picker button:active{transform:scale(.94);background:#f4d36b}
+@media(max-width:520px){.clock-readout{gap:10px}.clock-readout .half-picker button{width:36px;height:36px}}
