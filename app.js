@@ -174,17 +174,6 @@ function render(){
   $("clockState").textContent=state.running?"Clock is running":"Clock is paused";
   $("clockState").textContent=state.running?"Tap time to pause":"Tap time to start";
   $("clock").setAttribute("aria-label",state.running?"Pause game clock":"Start game clock");
-  ["home","away"].forEach(team=>{
-    const select=$("scorer"+(team==="home"?"Home":"Away"));
-    const previous=select.value;
-    const players=team===state.myTeamSide?state.roster:[];
-    const optionsHtml='<option value="">Unassigned scorer</option>'+players.map(p=>'<option value="'+escapeHtml(p.name)+'">'+(p.number?"#"+escapeHtml(p.number)+" · ":"")+escapeHtml(p.name)+'</option>').join("");
-    // Avoid replacing identical options on every clock redraw; Android closes
-    // an open native select menu when its options are rewritten.
-    if(select.innerHTML!==optionsHtml) select.innerHTML=optionsHtml;
-    if(players.some(p=>p.name===previous)) select.value=previous;
-    else select.value="";
-  });
   $("rosterList").innerHTML=state.roster.length?state.roster.map((p,i)=>'<div class="roster-item"><span><b>#'+escapeHtml(p.number||"—")+'</b> '+escapeHtml(p.name)+' <span class="player-meta">· '+(state.seasonStats[p.name]||0)+' season goals</span></span><button class="text-button" data-remove="'+i+'">Remove</button></div>').join(""):'<p class="empty">Add players to your season roster.</p>';
   $("timeline").innerHTML=state.events.length?[...state.events].reverse().map((e)=>'<div class="timeline-item"><div><strong>'+escapeHtml(e.team==="home"?state.home:state.away)+' · '+escapeHtml(e.player||"Unassigned scorer")+'</strong><div class="event-meta">'+escapeHtml(e.period)+' · '+e.time+'</div></div><b>+'+e.points+'</b></div>').join(""):'<p class="empty">Scores will appear here as the game unfolds.</p>';
   const seasonTeam=(state.seasonTeamName||"").trim().toLocaleLowerCase();
@@ -267,7 +256,7 @@ function closeGoalPrompt(){
  pendingScoringEventId=null;
 }
 function addScore(team, playerOverride){
- const player=typeof playerOverride==="string"?playerOverride:$("scorer"+(team==="home"?"Home":"Away")).value;
+ const player=typeof playerOverride==="string"?playerOverride:"";
  const points=1;state.scores[team]+=points;
  const eventId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2);
  state.events.push({id:eventId,team,player,points,period:periodName(),time:$("clock").textContent});if(player)state.seasonStats[player]=(state.seasonStats[player]||0)+1;render();saveSeason();return eventId;
