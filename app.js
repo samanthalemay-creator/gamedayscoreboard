@@ -56,6 +56,7 @@ async function joinSharedGame(){
      $("periodCount").value=state.periodCount; render();
      $("setupPanel").classList.add("hidden"); $("scoreboardPanel").classList.remove("hidden");
    }else{
+     if(raw===WEST_HAM_2026_CODE){state.home="West Ham";state.away="Opponent";}
      openGame();
    }
    startFreshGame=false;
@@ -145,7 +146,7 @@ function elapsedNow(){ return state.running && state.clockStartedAt ? state.elap
 ["home","away"].forEach(team=>{
  const el=$(team+"Display");
  el.addEventListener("input",()=>{state[team]=el.textContent.trim();});
- el.addEventListener("blur",()=>{state[team]=el.textContent.trim()|| (team==="home"?"Home Team":"Away Team");el.textContent=state[team];save();});
+ el.addEventListener("blur",()=>{state[team]=el.textContent.trim()|| (team==="home"?"Home Team":"Away Team");el.textContent=state[team];detectOurTeamSide();syncOurRoster();render();save();});
 });
 function render(){
   const gameStatus=$("gameStatus");
