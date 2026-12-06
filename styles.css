@@ -184,3 +184,16 @@
  .match-display-card .scoreboard .versus{margin-top:18px}
  .match-display-card .half-inline{width:29px;height:29px}
 }
+
+/* Restore the original white team-and-score area below the purple clock */
+.match-display-card{background:var(--navy);padding-bottom:0}
+.match-display-card .scoreboard{background:#fff;color:var(--navy);margin:0 -18px;padding:15px 18px 17px}
+.match-display-card .team-label{color:#81788b}
+.match-display-card .team-score h2{color:var(--navy)}
+.match-display-card .score{color:var(--navy)}
+.match-display-card .versus{color:#a0a7b0}
+.match-display-card .divider{background:var(--line)}
+.match-display-card .half-inline{border-color:#e0c96f;background:#e5b832;color:#38204f}
+@media(max-width:520px){
+ .match-display-card .scoreboard{margin:0 -12px;padding:13px 12px 14px}
+}
