@@ -172,7 +172,8 @@ function render(){
   $("halfToggle").textContent=String(state.period); $("halfToggle").setAttribute("aria-label","Current half "+state.period+". Tap to switch halves");
   $("clock").textContent=String(Math.floor(elapsedNow()/60)).padStart(2,"0")+":"+String(elapsedNow()%60).padStart(2,"0");
   $("clockState").textContent=state.running?"Clock is running":"Clock is paused";
-  $("clockToggle").textContent=state.running?"Ⅱ Pause clock":"▶ Start clock";
+  $("clockState").textContent=state.running?"Tap time to pause":"Tap time to start";
+  $("clock").setAttribute("aria-label",state.running?"Pause game clock":"Start game clock");
   ["home","away"].forEach(team=>{
     const select=$("scorer"+(team==="home"?"Home":"Away"));
     const previous=select.value;
@@ -271,7 +272,9 @@ function addScore(team, playerOverride){
  const eventId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2);
  state.events.push({id:eventId,team,player,points,period:periodName(),time:$("clock").textContent});if(player)state.seasonStats[player]=(state.seasonStats[player]||0)+1;render();saveSeason();return eventId;
 }
-$("clockToggle").addEventListener("click",()=>{if(state.running){stopClock();}else{state.running=true;state.clockStartedAt=Date.now();if(tick)clearInterval(tick);tick=setInterval(render,250);}render();save();});
+function toggleGameClock(){if(state.running){stopClock();}else{state.running=true;state.clockStartedAt=Date.now();if(tick)clearInterval(tick);tick=setInterval(render,250);}render();save();}
+$("clock").addEventListener("click",toggleGameClock);
+$("clock").addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggleGameClock();}});
 $("clockReset").addEventListener("click",resetClock);
 $("halfToggle").addEventListener("click",event=>{event.preventDefault();if(state.running)stopClock();state.period=state.period===1?2:1;state.running=false;state.elapsed=0;state.clockStartedAt=null;render();save();toast("Switched to "+periodName()+". Clock reset.");});
 $("addPlayer").addEventListener("click",()=>{const name=$("playerName").value.trim();if(!name){toast("Enter a player name first.");return;}const player={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,number:$("playerNumber").value.trim()};state.seasonRoster.push(player);syncOurRoster();$("playerName").value="";$("playerNumber").value="";render();saveSeason();});
