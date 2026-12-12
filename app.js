@@ -200,18 +200,21 @@ function render(){
   $("rosterList").innerHTML=state.roster.length?state.roster.map((p,i)=>'<div class="roster-item"><span><b>#'+escapeHtml(p.number||"—")+'</b> '+escapeHtml(p.name)+' <span class="player-meta">· '+(state.seasonStats[p.name]||0)+' season goals</span></span><button class="text-button" data-remove="'+i+'">Remove</button></div>').join(""):'<p class="empty">Add players to your season roster.</p>';
   $("timeline").innerHTML=state.events.length?[...state.events].reverse().map((e)=>'<div class="timeline-item"><div><strong>'+escapeHtml(e.team==="home"?state.home:state.away)+' · '+escapeHtml(e.player||"Unassigned scorer")+'</strong><div class="event-meta">'+escapeHtml(e.period)+' · '+e.time+'</div></div><b>+'+e.points+'</b></div>').join(""):'<p class="empty">Scores will appear here as the game unfolds.</p>';
   const seasonTeam=(state.seasonTeamName||"").trim().toLocaleLowerCase();
-  let wins=0,draws=0,losses=0,goalsFor=0,goalsAgainst=0;
+  let wins=0,losses=0,ties=0,goalsFor=0,goalsAgainst=0;
   state.history.forEach(game=>{
     const isHome=(game.home||"").trim().toLocaleLowerCase()===seasonTeam;
     const isAway=(game.away||"").trim().toLocaleLowerCase()===seasonTeam;
-    if(!isHome&&!isAway)return;
+    // Count only games that identify this team on exactly one side.
+    if(isHome===isAway)return;
     const scored=Number(isHome?game.homeScore:game.awayScore)||0;
     const conceded=Number(isHome?game.awayScore:game.homeScore)||0;
     goalsFor+=scored;goalsAgainst+=conceded;
-    if(scored>conceded)wins++;else if(scored===conceded)draws++;else losses++;
+    if(scored>conceded)wins++;
+    else if(scored<conceded)losses++;
+    else ties++;
   });
-  const played=wins+draws+losses;
-  $("seasonRecord").textContent=wins+"–"+draws+"–"+losses;
+  const played=wins+losses+ties;
+  $("seasonRecord").textContent=wins+"–"+losses+"–"+ties;
   $("seasonGoalsFor").textContent=goalsFor;
   $("seasonGoalsAgainst").textContent=goalsAgainst;
   $("seasonGamesPlayed").textContent=played;
