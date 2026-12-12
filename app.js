@@ -254,7 +254,7 @@ function render(){
   $("homeScore").textContent=state.scores.home; $("awayScore").textContent=state.scores.away;
   $("halfToggle").textContent=String(state.period); $("halfToggle").setAttribute("aria-label","Current half "+state.period+". Tap to switch halves");
   updateClockDisplay();
-  $("rosterList").innerHTML=state.roster.length?state.roster.map((p,i)=>'<div class="roster-item"><span><b>#'+escapeHtml(p.number||"—")+'</b> '+escapeHtml(p.name)+' <span class="player-meta">· '+(state.seasonStats[p.name]||0)+' season goals</span></span><button class="text-button" data-remove="'+i+'">Remove</button></div>').join(""):'<p class="empty">Add players to your season roster.</p>';
+  $("rosterList").innerHTML=state.roster.length?state.roster.map((p,i)=>{const goals=Number(state.seasonStats[p.name]||0);return '<div class="roster-item"><span><b>#'+escapeHtml(p.number||"—")+'</b> '+escapeHtml(p.name)+' <span class="player-meta">· '+goals+' season goals</span></span><span class="roster-item-actions"><span class="season-goal-adjust"><button type="button" data-season-adjust="-1" data-player="'+escapeHtml(p.name)+'" aria-label="Subtract one season goal from '+escapeHtml(p.name)+'" '+(goals<=0?"disabled":"")+'>−</button><button type="button" data-season-adjust="1" data-player="'+escapeHtml(p.name)+'" aria-label="Add one season goal for '+escapeHtml(p.name)+'">+</button></span><button class="text-button" data-remove="'+i+'">Remove</button></span></div>';}).join(""):'<p class="empty">Add players to your season roster.</p>';
   $("timeline").innerHTML=state.events.length?[...state.events].reverse().map((e)=>'<div class="timeline-item"><div><strong>'+escapeHtml(e.team==="home"?state.home:state.away)+' · '+escapeHtml(e.player||"Unassigned scorer")+'</strong><div class="event-meta">'+escapeHtml(e.period)+' · '+e.time+'</div></div><b>+'+e.points+'</b></div>').join(""):'<p class="empty">Scores will appear here as the game unfolds.</p>';
   const seasonTeam=(state.seasonTeamName||"").trim().toLocaleLowerCase();
   let wins=0,losses=0,ties=0,goalsFor=0,goalsAgainst=0;
@@ -351,7 +351,20 @@ $("clock").addEventListener("click",toggleGameClock);
 $("clockReset").addEventListener("click",resetClock);
 $("halfToggle").addEventListener("click",event=>{event.preventDefault();if(state.running)stopClock();state.period=state.period===1?2:1;state.running=false;state.elapsed=0;state.clockStartedAt=null;render();save();toast("Switched to "+periodName()+". Clock reset.");});
 $("addPlayer").addEventListener("click",()=>{const name=$("playerName").value.trim();if(!name){toast("Enter a player name first.");return;}const player={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,number:$("playerNumber").value.trim()};state.seasonRoster.push(player);syncOurRoster();$("playerName").value="";$("playerNumber").value="";render();saveSeason();});
-$("rosterList").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){const removed=state.roster.splice(Number(b.dataset.remove),1)[0];if(removed)state.seasonRoster=state.seasonRoster.filter(p=>p.id!==removed.id);syncOurRoster();render();saveSeason();}});
+$("rosterList").addEventListener("click",e=>{
+ const adjust=e.target.closest("[data-season-adjust]");
+ if(adjust){
+   const player=adjust.dataset.player,delta=Number(adjust.dataset.seasonAdjust);
+   if(!player||![-1,1].includes(delta))return;
+   const current=Number(state.seasonStats[player]||0);
+   if(delta<0){if(current<=0)return;if(!confirm("Subtract one season goal from "+player+"? This changes season totals only; game scores and history will not change."))return;}
+   state.seasonStats[player]=Math.max(0,current+delta);
+   render();saveSeason();toast((delta<0?"Removed":"Added")+" one season goal for "+player+".");
+   return;
+ }
+ const b=e.target.closest("[data-remove]");
+ if(b){const removed=state.roster.splice(Number(b.dataset.remove),1)[0];if(removed)state.seasonRoster=state.seasonRoster.filter(p=>p.id!==removed.id);syncOurRoster();render();saveSeason();}
+});
 $("undoScore").addEventListener("click",()=>{const e=state.events.pop();if(!e){toast("Nothing to undo.");return;}state.scores[e.team]=Math.max(0,state.scores[e.team]-e.points);if(e.player)state.seasonStats[e.player]=Math.max(0,(state.seasonStats[e.player]||0)-e.points);render();saveSeason();toast("Last score removed.");});
 document.querySelectorAll("[data-undo-team]").forEach(b=>b.addEventListener("click",()=>removeGoal(b.dataset.undoTeam)));
 function removeGoal(team){
