@@ -16,7 +16,7 @@ const db = getFirestore(firebaseApp);
 let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false, autoReconnectStarted = false;
 const $ = (id) => document.getElementById(id);
 const state = { sport:"soccer", activeGameCode:"", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, myTeamSide:"home", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false, finishedAt:0 };
-let tick = null, seasonNameEdited = false, seasonTeamNameEdited = false;
+let tick = null, seasonNameEdited = false, seasonTeamNameEdited = false, expandedHistoryIndex = -1;
 const WEST_HAM_2026_CODE="WESTHAM2026";
 const WEST_HAM_2026_ROSTER=["Max LeMay","Avery Close","Axel Heavirland","Jackson Appleby","Luciano Maida","Dominic Pappas","AJ Reich","Sam Renninger","Asher Sorvik","Jace Stuermer","Declan Ward","Micah White","Oliver Brunder","Caden Eliason","Noah Moreno","Julian Robinson","Nico Ronstrom"].map((name,i)=>({id:"westham-2026-"+(i+1),name,number:""}));
 const storeKey = "gameday-scoreboard-preview-v1";
@@ -217,7 +217,7 @@ function render(){
   $("seasonGamesPlayed").textContent=played;
   const leaders=Object.entries(state.seasonStats||{}).sort((x,y)=>Number(y[1])-Number(x[1]));
   $("seasonTopScorer").textContent=leaders.length&&Number(leaders[0][1])>0?leaders[0][0]+" · "+leaders[0][1]+" goals":"No goals yet";
-  $("historyList").innerHTML=state.history.length?[...state.history].map((h,i)=>({h,i})).reverse().map(({h,i})=>'<div class="history-item"><div><b>'+escapeHtml(h.home)+' vs '+escapeHtml(h.away)+'</b><div class="history-date">'+escapeHtml(h.date)+'</div></div><div class="history-actions"><div class="history-score">'+h.homeScore+' – '+h.awayScore+'</div><button class="text-button danger-text" data-delete-history="'+i+'" aria-label="Delete this game from history">Delete</button></div></div>').join(''):'<p class="empty">Completed games will show up here.</p>';
+  $("historyList").innerHTML=state.history.length?[...state.history].map((h,i)=>({h,i})).reverse().map(({h,i})=>{const expanded=expandedHistoryIndex===i;const events=Array.isArray(h.events)?h.events:[];const rundown=events.length?events.map(e=>'<div class="history-event"><div><b>'+escapeHtml(e.team==="home"?h.home:h.away)+' · '+escapeHtml(e.player||"Unassigned scorer")+'</b><div class="event-meta">'+escapeHtml(e.period||"")+' · '+escapeHtml(e.time||"")+'</div></div><strong>+'+Number(e.points||1)+'</strong></div>').join(''):'<p class="empty history-no-events">'+(h.events?"No scoring events were recorded for this game.":"Play-by-play is available for games completed after this update.")+'</p>';return '<div class="history-entry"><div class="history-item"><div><button class="history-expand" type="button" data-toggle-history="'+i+'" aria-expanded="'+expanded+'">'+(expanded?"▾":"▸")+' '+escapeHtml(h.home)+' vs '+escapeHtml(h.away)+'</button><div class="history-date">'+escapeHtml(h.date)+'</div></div><div class="history-actions"><div class="history-score">'+h.homeScore+' – '+h.awayScore+'</div><button class="text-button danger-text" data-delete-history="'+i+'" aria-label="Delete this game from history">Delete</button></div></div>'+(expanded?'<div class="history-rundown">'+rundown+'</div>':'')+'</div>';}).join(''):'<p class="empty">Completed games will show up here.</p>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function stopClock(){if(state.running)state.elapsed=elapsedNow();state.running=false;state.clockStartedAt=null;if(tick){clearInterval(tick);tick=null;}}
@@ -301,13 +301,13 @@ function removeGoal(team){
  if(event.player)state.seasonStats[event.player]=Math.max(0,(state.seasonStats[event.player]||0)-event.points);
  render();saveSeason();toast("Last "+team+" goal removed.");
 }
-$("historyList").addEventListener("click",e=>{const b=e.target.closest("[data-delete-history]");if(!b)return;const index=Number(b.dataset.deleteHistory);if(!Number.isInteger(index)||!state.history[index])return;if(!confirm("Delete this game from history? This will remove it for everyone sharing this season."))return;state.history.splice(index,1);render();save();toast("Game removed from history.");});
+$("historyList").addEventListener("click",e=>{const toggle=e.target.closest("[data-toggle-history]");if(toggle){const index=Number(toggle.dataset.toggleHistory);expandedHistoryIndex=expandedHistoryIndex===index?-1:index;render();return;}const b=e.target.closest("[data-delete-history]");if(!b)return;const index=Number(b.dataset.deleteHistory);if(!Number.isInteger(index)||!state.history[index])return;if(!confirm("Delete this game from history? This will remove it for everyone sharing this season."))return;state.history.splice(index,1);if(expandedHistoryIndex===index)expandedHistoryIndex=-1;else if(expandedHistoryIndex>index)expandedHistoryIndex--;render();save();toast("Game removed from history.");});
 $("clearHistory").addEventListener("click",()=>{if(!state.history.length){toast("Game history is already empty.");return;}if(!confirm("Clear all completed games from history? This will remove them for everyone sharing this season."))return;state.history=[];render();save();toast("Game history cleared.");});
 $("finishGame").addEventListener("click",()=>{
  // Archive only once, but always apply the reset. This also lets a second
  // tap recover if a stale device snapshot restored the finished score.
  if(!state.finished){
-   state.history.push({home:state.home,away:state.away,homeScore:state.scores.home,awayScore:state.scores.away,date:new Date().toLocaleDateString()});
+   state.history.push({home:state.home,away:state.away,homeScore:state.scores.home,awayScore:state.scores.away,date:new Date().toLocaleDateString(),events:state.events.map(event=>({...event}))});
  }
  stopClock();
  state.finished=true;
