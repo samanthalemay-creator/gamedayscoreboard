@@ -182,6 +182,12 @@ function toast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add("
 function ordinal(n){return n===1?"1st":n===2?"2nd":n===3?"3rd":n+"th";}
 function periodName(){ return state.periodCount===2?(state.period===1?"1st Half":"2nd Half"):ordinal(state.period)+" Period"; }
 function elapsedNow(){ return state.running && state.clockStartedAt ? state.elapsed + Math.max(0,Math.floor((Date.now()-state.clockStartedAt)/1000)) : state.elapsed; }
+function syncClockTicker(){
+ if(state.running){
+  if(!state.clockStartedAt)state.clockStartedAt=Date.now();
+  if(!tick)tick=setInterval(render,250);
+ }else if(tick){clearInterval(tick);tick=null;}
+}
 ["home","away"].forEach(team=>{
  const el=$(team+"Display");
  el.addEventListener("input",()=>{state[team]=el.textContent.trim();});
@@ -221,6 +227,7 @@ function render(){
   const leaders=Object.entries(state.seasonStats||{}).sort((x,y)=>Number(y[1])-Number(x[1]));
   $("seasonTopScorer").textContent=leaders.length&&Number(leaders[0][1])>0?leaders[0][0]+" · "+leaders[0][1]+" goals":"No goals yet";
   $("historyList").innerHTML=state.history.length?[...state.history].map((h,i)=>({h,i})).reverse().map(({h,i})=>{const expanded=expandedHistoryIndex===i;const events=Array.isArray(h.events)?h.events:[];const rundown=events.length?events.map(e=>'<div class="history-event"><div><b>'+escapeHtml(e.team==="home"?h.home:h.away)+' · '+escapeHtml(e.player||"Unassigned scorer")+'</b><div class="event-meta">'+escapeHtml(e.period||"")+' · '+escapeHtml(e.time||"")+'</div></div><strong>+'+Number(e.points||1)+'</strong></div>').join(''):'<p class="empty history-no-events">'+(h.events?"No scoring events were recorded for this game.":"Play-by-play is available for games completed after this update.")+'</p>';return '<div class="history-entry"><div class="history-item"><div><button class="history-expand" type="button" data-toggle-history="'+i+'" aria-expanded="'+expanded+'">'+(expanded?"▾":"▸")+' '+escapeHtml(h.home)+' vs '+escapeHtml(h.away)+'</button><div class="history-date">'+escapeHtml(h.date)+'</div></div><div class="history-actions"><div class="history-score">'+h.homeScore+' – '+h.awayScore+'</div><button class="text-button danger-text" data-delete-history="'+i+'" aria-label="Delete this game from history">Delete</button></div></div>'+(expanded?'<div class="history-rundown">'+rundown+'</div>':'')+'</div>';}).join(''):'<p class="empty">Completed games will show up here.</p>';
+ syncClockTicker();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function stopClock(){if(state.running)state.elapsed=elapsedNow();state.running=false;state.clockStartedAt=null;if(tick){clearInterval(tick);tick=null;}}
@@ -287,7 +294,7 @@ function addScore(team, playerOverride){
  const eventId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2);
  state.events.push({id:eventId,team,player,points,period:periodName(),time:$("clock").textContent});if(player)state.seasonStats[player]=(state.seasonStats[player]||0)+1;render();saveSeason();return eventId;
 }
-function toggleGameClock(){if(state.running){stopClock();}else{state.running=true;state.clockStartedAt=Date.now();if(tick)clearInterval(tick);tick=setInterval(render,250);}render();save();}
+function toggleGameClock(){if(state.running){stopClock();}else{state.running=true;state.clockStartedAt=Date.now();}render();save();}
 $("clock").addEventListener("click",toggleGameClock);
 $("clock").addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggleGameClock();}});
 $("clockReset").addEventListener("click",resetClock);
