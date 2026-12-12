@@ -204,3 +204,14 @@
 .subtract-goal{border:1px solid #ddd2e7;border-radius:9px;background:#fff;color:#624b76;padding:9px 10px;font:700 11px 'DM Sans',sans-serif;cursor:pointer;touch-action:manipulation}
 .subtract-goal:active{background:#f3eef8;transform:scale(.98)}
 @media(max-width:520px){.subtract-row{gap:7px}.subtract-goal{padding:9px 5px;font-size:10px}}
+
+/* Expandable completed-game scoring rundowns */
+.history-entry{border-top:1px solid var(--line)}
+.history-entry .history-item{border-top:0}
+.history-expand{border:0;background:transparent;padding:0;color:var(--navy);font:700 12px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.history-expand:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:3px}
+.history-rundown{margin:0 0 12px 12px;padding:4px 12px 8px;border-left:2px solid #e5d9ed;background:#faf8fb;border-radius:0 8px 8px 0}
+.history-event{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 2px;border-bottom:1px solid #eee9f1;font-size:11px}
+.history-event:last-child{border-bottom:0}
+.history-event strong{font:700 12px 'DM Mono',monospace;color:#624b76}
+.history-no-events{margin:4px 0}
