@@ -1,13 +1,22 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Shared game and season records are available to signed-in family members.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isScorekeeper() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    // Any authenticated user, including anonymous viewers, may watch.
+    // Only signed-in family accounts may create or change game/season data.
     match /games/{gameCode} {
-      allow read, create, update: if request.auth != null;
+      allow read: if isSignedIn();
+      allow create, update: if isScorekeeper();
       allow delete: if false;
     }
     match /seasons/{seasonCode} {
-      allow read, create, update: if request.auth != null;
+      allow read: if isSignedIn();
+      allow create, update: if isScorekeeper();
       allow delete: if false;
     }
   }
