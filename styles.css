@@ -221,6 +221,9 @@
 .match-display-card .clock-card-touch .clock:hover{background:#624879}
 
 /* Spectator mode: keep live information visible and remove every game-editing control. */
+.live-header-actions{display:flex;align-items:center;gap:12px}
+#exitViewOnly{color:#624b76;font-weight:700}
+@media(max-width:520px){.live-header-actions{gap:8px}#exitViewOnly{font-size:10px}}
 body.view-only .end-row,
 body.view-only #editSetup,
 body.view-only #clockReset,
