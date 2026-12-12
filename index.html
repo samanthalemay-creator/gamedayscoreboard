@@ -13,11 +13,11 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./"><span class="brand-mark">G</span><span>GameDay <b>Scoreboard</b></span></a>
-    <div class="connection" id="connection"><i></i><span>Local preview</span></div>
+    <div class="topbar-actions"><button class="text-button hidden" id="exitViewOnly" type="button">Exit View Only</button><div class="connection" id="connection"><i></i><span>Local preview</span></div></div>
   </header>
   <main class="shell">
     <section class="panel scoreboard-panel" id="scoreboardPanel">
-      <div class="live-header"><span class="live-pill" id="gameStatus"><i></i> GAME IN PROGRESS</span><div class="live-header-actions"><button class="text-button hidden" id="exitViewOnly" type="button">Exit View Only</button><button class="text-button" id="editSetup">Season settings</button></div></div>
+      <div class="live-header"><span class="live-pill" id="gameStatus"><i></i> GAME IN PROGRESS</span><div class="live-header-actions"><button class="text-button" id="editSetup">Season settings</button></div></div>
       <div class="match-display-card">
         <div class="clock-card clock-card-touch">
           <div class="clock-readout">
