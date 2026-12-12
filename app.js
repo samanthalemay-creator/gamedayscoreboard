@@ -68,7 +68,7 @@ async function joinSharedGame(){
      $("periodCount").value=state.periodCount; render();
      $("setupPanel").classList.add("hidden"); $("scoreboardPanel").classList.remove("hidden");
    }else{
-     if(viewOnly){toast("No game was found for that code. Ask a scorekeeper to open the game first.");setConnection("Game not found · "+raw);return false;}
+     if(viewOnly){roomRef=null;toast("No game was found for that code. Ask a scorekeeper to open the game first.");setConnection("Game not found · "+raw);return false;}
      if(raw===WEST_HAM_2026_CODE){state.home="West Ham";state.away="Opponent";}
      openGame();
    }
@@ -135,14 +135,16 @@ async function joinSharedGame(){
 $("joinViewOnly").addEventListener("click",async()=>{
  const code=$("viewerCode").value.trim().toUpperCase().replace(/\s+/g,"");
  if(code.length<6){toast("Enter the shared game code.");$("viewerCode").focus();return;}
+ if(auth.currentUser&&!auth.currentUser.isAnonymous){toast("Please sign out of the scorekeeper account before joining as a viewer.");return;}
  $("joinViewOnly").disabled=true;
  $("gameCode").value=code;
+ autoReconnectStarted=true;
  try{
-   if(!auth.currentUser||!auth.currentUser.isAnonymous) await signInAnonymously(auth);
+   if(!auth.currentUser) await signInAnonymously(auth);
    viewOnly=true;
    await joinSharedGame();
  }catch(e){toast("Could not join in View Only Mode: "+e.message);}
- finally{$("joinViewOnly").disabled=false;}
+ finally{autoReconnectStarted=false;$("joinViewOnly").disabled=false;}
 });
 $("signIn").addEventListener("click",async()=>{
  const email=$("email").value.trim(),password=$("password").value;
