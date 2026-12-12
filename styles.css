@@ -215,3 +215,7 @@
 .history-event:last-child{border-bottom:0}
 .history-event strong{font:700 12px 'DM Mono',monospace;color:#624b76}
 .history-no-events{margin:4px 0}
+
+/* Native clock button reset so the whole time display is an easy tap target */
+.match-display-card .clock-card-touch .clock{display:block;border:0;background:transparent;color:#fff;font-family:'DM Mono',monospace;text-align:center;appearance:none;-webkit-appearance:none;margin:0}
+.match-display-card .clock-card-touch .clock:hover{background:#624879}
