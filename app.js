@@ -33,6 +33,7 @@ function save(){
 function setConnection(message){ const el=$("connection"); if(el) el.querySelector("span").textContent=message; }
 function applyViewOnlyUI(){
  document.body.classList.toggle("view-only",viewOnly);
+  $("exitViewOnly").classList.toggle("hidden",!viewOnly);
  $("authPanel").classList.toggle("hidden",viewOnly);
  $("editSetup").classList.toggle("hidden",viewOnly);
  $("clockReset").classList.toggle("hidden",viewOnly);
@@ -132,6 +133,19 @@ async function joinSharedGame(){
    return true;
  }catch(e){roomRef=null;setConnection("Connection failed · "+raw);toast("Could not connect: "+e.message);return false;}
 }
+$("exitViewOnly").addEventListener("click",async()=>{
+ if(!viewOnly)return;
+ if(unsubscribeRoom)unsubscribeRoom();
+ if(unsubscribeSeason)unsubscribeSeason();
+ unsubscribeRoom=null;unsubscribeSeason=null;roomRef=null;seasonRef=null;
+ try{
+   await signOut(auth);
+   viewOnly=false;
+   applyViewOnlyUI();
+   setConnection("Signed out · sign in to scorekeep");
+   toast("View Only ended. You can now sign in as a scorekeeper.");
+ }catch(e){viewOnly=true;applyViewOnlyUI();toast("Could not exit View Only: "+e.message);}
+});
 $("joinViewOnly").addEventListener("click",async()=>{
  const code=$("viewerCode").value.trim().toUpperCase().replace(/\s+/g,"");
  if(code.length<6){toast("Enter the shared game code.");$("viewerCode").focus();return;}
