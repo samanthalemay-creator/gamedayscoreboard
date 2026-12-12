@@ -219,3 +219,24 @@
 /* Native clock button reset so the whole time display is an easy tap target */
 .match-display-card .clock-card-touch .clock{display:block;border:0;background:transparent;color:#fff;font-family:'DM Mono',monospace;text-align:center;appearance:none;-webkit-appearance:none;margin:0}
 .match-display-card .clock-card-touch .clock:hover{background:#624879}
+
+/* Spectator mode: keep live information visible and remove every game-editing control. */
+body.view-only .end-row,
+body.view-only #editSetup,
+body.view-only #clockReset,
+body.view-only #undoScore,
+body.view-only .roster-add,
+body.view-only [data-remove],
+body.view-only #clearHistory,
+body.view-only [data-delete-history],
+body.view-only .goal-prompt,
+body.view-only .history-actions .danger-text{display:none!important}
+body.view-only .editable-team{cursor:default;outline:none}
+body.view-only .team-score .score{pointer-events:none}
+body.view-only #clock,
+body.view-only #halfToggle{pointer-events:none;opacity:1}
+.viewer-join{margin:16px 0 22px;padding:16px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.035)}
+.viewer-join label{display:block;font-size:.72rem;letter-spacing:.08em;font-weight:700}
+.viewer-join input{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(0,0,0,.16);color:inherit;font:inherit}
+.viewer-join button{margin-top:12px}
+.viewer-join .small-note{margin-bottom:0}
