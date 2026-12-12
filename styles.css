@@ -243,3 +243,5 @@ body.view-only #halfToggle{pointer-events:none;opacity:1}
 .viewer-join input{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(0,0,0,.16);color:inherit;font:inherit}
 .viewer-join button{margin-top:12px}
 .viewer-join .small-note{margin-bottom:0}
+
+.topbar-actions{display:flex;align-items:center;gap:16px}#exitViewOnly{background:#f0cc62;color:#101d35;border-radius:8px;padding:9px 12px;font-weight:800;white-space:nowrap}.roster-item-actions{display:flex;align-items:center;gap:10px}.season-goal-adjust{display:inline-flex;align-items:center;gap:5px}.season-goal-adjust button{border:1px solid #e1e3e5;background:#f7f5f0;color:var(--navy);border-radius:6px;min-width:27px;height:25px;font-weight:800;cursor:pointer}.season-goal-adjust button:disabled{opacity:.35;cursor:not-allowed}body.view-only .season-goal-adjust{display:none!important}@media(max-width:520px){.topbar-actions{gap:8px}#exitViewOnly{font-size:10px;padding:8px}.roster-item-actions{gap:5px}.season-goal-adjust{gap:3px}.season-goal-adjust button{min-width:25px}}
