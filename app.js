@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -13,7 +13,7 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
-let currentUser = null, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false, autoReconnectStarted = false;
+let currentUser = null, viewOnly = false, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false, autoReconnectStarted = false;
 const $ = (id) => document.getElementById(id);
 const state = { sport:"soccer", activeGameCode:"", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, myTeamSide:"home", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false, finishedAt:0 };
 let tick = null, seasonNameEdited = false, seasonTeamNameEdited = false, expandedHistoryIndex = -1;
@@ -23,7 +23,7 @@ const storeKey = "gameday-scoreboard-preview-v1";
 let roomWriteQueue = Promise.resolve();
 function save(){
  localStorage.setItem(storeKey, JSON.stringify(state));
- if(roomRef && currentUser && !applyingRemote){
+ if(roomRef && currentUser && !viewOnly && !applyingRemote){
    // Serialize whole-game writes so a slower earlier save cannot finish after
    // a newer score/clock update and overwrite it in Firestore.
    const payload={...state,updatedAt:serverTimestamp()};
@@ -31,6 +31,16 @@ function save(){
  }
 }
 function setConnection(message){ const el=$("connection"); if(el) el.querySelector("span").textContent=message; }
+function applyViewOnlyUI(){
+ document.body.classList.toggle("view-only",viewOnly);
+ $("authPanel").classList.toggle("hidden",viewOnly);
+ $("editSetup").classList.toggle("hidden",viewOnly);
+ $("clockReset").classList.toggle("hidden",viewOnly);
+ $("halfToggle").disabled=viewOnly;
+ $("clock").disabled=viewOnly;
+ ["home","away"].forEach(team=>{const el=$(team+"Display");el.contentEditable=viewOnly?"false":"true";el.setAttribute("aria-readonly",viewOnly?"true":"false");});
+ if(viewOnly){$("gameStatus").innerHTML="<i></i> LIVE VIEW";}
+}
 function detectOurTeamSide(){
  const identity=(state.seasonTeamName||"").trim().toLocaleLowerCase();
  if(!identity)return;
@@ -38,9 +48,9 @@ function detectOurTeamSide(){
  else if((state.away||"").trim().toLocaleLowerCase()===identity)state.myTeamSide="away";
 }
 function syncOurRoster(){state.roster=state.seasonRoster.map(p=>({...p,team:state.myTeamSide}));}
-function saveSeason(){if(seasonRef && currentUser && !applyingRemote){setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()}).catch(e=>toast("Season save error: "+e.message));}save();}
+function saveSeason(){if(seasonRef && currentUser && !viewOnly && !applyingRemote){setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()}).catch(e=>toast("Season save error: "+e.message));}save();}
 async function joinSharedGame(){
- if(!currentUser){toast("Please sign in or create an account above first."); $("authPanel").scrollIntoView({behavior:"smooth",block:"center"}); $("email").focus(); return false;}
+ if(!currentUser){toast("Please sign in or join in View Only Mode first."); return false;}
  const raw=$("gameCode").value.trim().toUpperCase().replace(/\s+/g,"");
  if(raw.length<6){toast("Enter a private game code with at least 6 characters."); $("gameCode").focus(); return false;}
  if(unsubscribeRoom){unsubscribeRoom();unsubscribeRoom=null;}
@@ -58,6 +68,7 @@ async function joinSharedGame(){
      $("periodCount").value=state.periodCount; render();
      $("setupPanel").classList.add("hidden"); $("scoreboardPanel").classList.remove("hidden");
    }else{
+     if(viewOnly){toast("No game was found for that code. Ask a scorekeeper to open the game first.");setConnection("Game not found · "+raw);return false;}
      if(raw===WEST_HAM_2026_CODE){state.home="West Ham";state.away="Opponent";}
      openGame();
    }
@@ -76,7 +87,7 @@ async function joinSharedGame(){
      state.seasonStats=seasonData.seasonStats||{};
      state.seasonTeamName=seasonTeamNameEdited?($("seasonTeamName").value.trim()||seasonData.seasonTeamName||""):(seasonData.seasonTeamName||(raw===WEST_HAM_2026_CODE?"West Ham":state[state.myTeamSide]||""));$("seasonTeamName").value=state.seasonTeamName;
      detectOurTeamSide();syncOurRoster();
-     if(seasonNameEdited||seasonTeamNameEdited||!seasonData.seasonTeamName||raw===WEST_HAM_2026_CODE&&!(seasonData.seasonRoster||[]).length) await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
+     if(!viewOnly&&(seasonNameEdited||seasonTeamNameEdited||!seasonData.seasonTeamName||raw===WEST_HAM_2026_CODE&&!(seasonData.seasonRoster||[]).length)) await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }else{
      // Do not discard a roster already present in local state if the season
      // document is temporarily missing or unavailable during reconnect.
@@ -85,7 +96,7 @@ async function joinSharedGame(){
      state.seasonStats=state.seasonStats||{};
      state.seasonTeamName=raw===WEST_HAM_2026_CODE?"West Ham":$("seasonTeamName").value.trim()||state.seasonTeamName||state.home;$("seasonTeamName").value=state.seasonTeamName;
      syncOurRoster();
-     await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
+     if(!viewOnly) await setDoc(seasonRef,{seasonName:state.seasonName,seasonTeamName:state.seasonTeamName,seasonRoster:state.seasonRoster,seasonStats:state.seasonStats,updatedAt:serverTimestamp()});
    }
    $("seasonName").value=state.seasonName;$("seasonTeamName").value=state.seasonTeamName;seasonNameEdited=false;seasonTeamNameEdited=false;detectOurTeamSide();syncOurRoster();render();
    if(unsubscribeSeason)unsubscribeSeason();
@@ -114,12 +125,25 @@ async function joinSharedGame(){
      }
    },e=>{setConnection("Connection problem · "+raw);toast("Live sync error: "+e.message);});
    setConnection("Connected · "+raw);
-   $("setupNote").textContent="Shared game connected. Changes sync to everyone using this code.";
+   $("setupNote").textContent=viewOnly?"Watching live · View Only Mode.":"Shared game connected. Changes sync to everyone using this code.";
+   applyViewOnlyUI();
    // Joining an existing room is read-only: do not write the just-restored
    // local copy back over the shared game. New rooms are saved by openGame().
    return true;
  }catch(e){roomRef=null;setConnection("Connection failed · "+raw);toast("Could not connect: "+e.message);return false;}
 }
+$("joinViewOnly").addEventListener("click",async()=>{
+ const code=$("viewerCode").value.trim().toUpperCase().replace(/\s+/g,"");
+ if(code.length<6){toast("Enter the shared game code.");$("viewerCode").focus();return;}
+ $("joinViewOnly").disabled=true;
+ $("gameCode").value=code;
+ try{
+   if(!auth.currentUser||!auth.currentUser.isAnonymous) await signInAnonymously(auth);
+   viewOnly=true;
+   await joinSharedGame();
+ }catch(e){toast("Could not join in View Only Mode: "+e.message);}
+ finally{$("joinViewOnly").disabled=false;}
+});
 $("signIn").addEventListener("click",async()=>{
  const email=$("email").value.trim(),password=$("password").value;
  try{await signInWithEmailAndPassword(auth,email,password);toast("Signed in.");}
@@ -150,8 +174,10 @@ $("createAccount").addEventListener("click",async()=>{
 $("signOut").addEventListener("click",async()=>{if(unsubscribeRoom)unsubscribeRoom();if(unsubscribeSeason)unsubscribeSeason();unsubscribeRoom=null;unsubscribeSeason=null;roomRef=null;seasonRef=null;await signOut(auth);setConnection("Signed out");});
 onAuthStateChanged(auth,user=>{
  currentUser=user;
+ viewOnly=!!(user&&user.isAnonymous);
+ applyViewOnlyUI();
  const authPanel=$("authPanel"), setupPanel=$("setupPanel");
- if(user){
+ if(user&&!viewOnly){
    // Keep sign-in controls below season settings once the family is signed in.
    if(setupPanel.nextElementSibling!==authPanel)setupPanel.insertAdjacentElement("afterend",authPanel);
    // Never leave a successfully used password visible in the sign-in form.
@@ -164,8 +190,8 @@ onAuthStateChanged(auth,user=>{
    // Unsigned users need account access before they reach season setup.
    if(authPanel.nextElementSibling!==setupPanel)setupPanel.parentNode.insertBefore(authPanel,setupPanel);
  }
- $("authStatus").textContent=user?"Signed in as "+user.email:"Sign in or create an account to share games";
- $("signOut").classList.toggle("hidden",!user);
+ $("authStatus").textContent=user?(viewOnly?"Watching as a guest · View Only":"Signed in as "+user.email):"Sign in or create an account to share games";
+ $("signOut").classList.toggle("hidden",!user||viewOnly);
  $("signIn").classList.toggle("hidden",!!user);
  $("createAccount").classList.toggle("hidden",!!user);
  $("forgotPassword").classList.toggle("hidden",!!user);
@@ -177,7 +203,7 @@ onAuthStateChanged(auth,user=>{
      joinSharedGame().finally(()=>{autoReconnectStarted=false;});
    }else if(!roomRef){setConnection("Signed in · not connected");}
  }else{
-   setConnection("Sign in required");
+   setConnection("Sign in or choose View Only");
    if(unsubscribeRoom)unsubscribeRoom();
    if(unsubscribeSeason)unsubscribeSeason();
    unsubscribeRoom=null;unsubscribeSeason=null;roomRef=null;seasonRef=null;
@@ -277,6 +303,7 @@ $("goalPrompt").addEventListener("click",event=>{if(event.target===$("goalPrompt
 document.querySelectorAll(".score-button").forEach(b=>b.addEventListener("click",()=>addScore(b.dataset.team)));
 let pendingScoringTeam=null, pendingScoringEventId=null;
 function beginScore(team){
+ if(viewOnly)return;
  if(team===state.myTeamSide){
    pendingScoringTeam=team;
    pendingScoringEventId=addScore(team,"");
@@ -303,7 +330,7 @@ function addScore(team, playerOverride){
  const eventId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2);
  state.events.push({id:eventId,team,player,points,period:periodName(),time:$("clock").textContent});if(player)state.seasonStats[player]=(state.seasonStats[player]||0)+1;render();saveSeason();return eventId;
 }
-function toggleGameClock(){if(state.finished){toast("Finish Game has been selected. Start a new game to run the clock.");return;}if(state.running){stopClock();}else{state.running=true;state.clockStartedAt=Date.now();}updateClockDisplay();syncClockTicker();save();}
+function toggleGameClock(){if(viewOnly)return;if(state.finished){toast("Finish Game has been selected. Start a new game to run the clock.");return;}if(state.running){stopClock();}else{state.running=true;state.clockStartedAt=Date.now();}updateClockDisplay();syncClockTicker();save();}
 $("clock").addEventListener("click",toggleGameClock);
 $("clockReset").addEventListener("click",resetClock);
 $("halfToggle").addEventListener("click",event=>{event.preventDefault();if(state.running)stopClock();state.period=state.period===1?2:1;state.running=false;state.elapsed=0;state.clockStartedAt=null;render();save();toast("Switched to "+periodName()+". Clock reset.");});
