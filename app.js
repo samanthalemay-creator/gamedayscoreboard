@@ -20,10 +20,14 @@ let tick = null, seasonNameEdited = false, seasonTeamNameEdited = false, expande
 const WEST_HAM_2026_CODE="WESTHAM2026";
 const WEST_HAM_2026_ROSTER=["Max LeMay","Avery Close","Axel Heavirland","Jackson Appleby","Luciano Maida","Dominic Pappas","AJ Reich","Sam Renninger","Asher Sorvik","Jace Stuermer","Declan Ward","Micah White","Oliver Brunder","Caden Eliason","Noah Moreno","Julian Robinson","Nico Ronstrom"].map((name,i)=>({id:"westham-2026-"+(i+1),name,number:""}));
 const storeKey = "gameday-scoreboard-preview-v1";
+let roomWriteQueue = Promise.resolve();
 function save(){
  localStorage.setItem(storeKey, JSON.stringify(state));
  if(roomRef && currentUser && !applyingRemote){
-   setDoc(roomRef,{...state,updatedAt:serverTimestamp()}).catch(e=>toast("Sync error: "+e.message));
+   // Serialize whole-game writes so a slower earlier save cannot finish after
+   // a newer score/clock update and overwrite it in Firestore.
+   const payload={...state,updatedAt:serverTimestamp()};
+   roomWriteQueue=roomWriteQueue.catch(()=>{}).then(()=>setDoc(roomRef,payload)).catch(e=>toast("Sync error: "+e.message));
  }
 }
 function setConnection(message){ const el=$("connection"); if(el) el.querySelector("span").textContent=message; }
@@ -111,7 +115,8 @@ async function joinSharedGame(){
    },e=>{setConnection("Connection problem · "+raw);toast("Live sync error: "+e.message);});
    setConnection("Connected · "+raw);
    $("setupNote").textContent="Shared game connected. Changes sync to everyone using this code.";
-   save();
+   // Joining an existing room is read-only: do not write the just-restored
+   // local copy back over the shared game. New rooms are saved by openGame().
    return true;
  }catch(e){roomRef=null;setConnection("Connection failed · "+raw);toast("Could not connect: "+e.message);return false;}
 }
