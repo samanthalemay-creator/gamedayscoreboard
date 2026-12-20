@@ -245,3 +245,26 @@ body.view-only #halfToggle{pointer-events:none;opacity:1}
 .viewer-join .small-note{margin-bottom:0}
 
 .topbar-actions{display:flex;align-items:center;gap:16px}#exitViewOnly{background:#f0cc62;color:#101d35;border-radius:8px;padding:9px 12px;font-weight:800;white-space:nowrap}.roster-item-actions{display:flex;align-items:center;gap:10px}.season-goal-adjust{display:inline-flex;align-items:center;gap:5px}.season-goal-adjust button{border:1px solid #e1e3e5;background:#f7f5f0;color:var(--navy);border-radius:6px;min-width:27px;height:25px;font-weight:800;cursor:pointer}.season-goal-adjust button:disabled{opacity:.35;cursor:not-allowed}body.view-only .season-goal-adjust{display:none!important}@media(max-width:520px){.topbar-actions{gap:8px}#exitViewOnly{font-size:10px;padding:8px}.roster-item-actions{gap:5px}.season-goal-adjust{gap:3px}.season-goal-adjust button{min-width:25px}}
+
+/* Choose a fresh access mode on every page load. */
+.access-mode-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(16,29,53,.78);backdrop-filter:blur(5px)}
+.access-mode-overlay.hidden{display:none!important}
+.access-mode-card{width:min(100%,460px);padding:27px;background:#fff;border:1px solid #e8e2ed;border-radius:20px;box-shadow:0 24px 80px #080f1d66}
+.access-mode-card h2{margin:0 0 22px;color:var(--navy);font-size:clamp(22px,5vw,28px);line-height:1.15;letter-spacing:-.035em}
+.access-choice{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:15px 14px;border:1px solid #e5dce9;border-radius:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:transform .15s,box-shadow .15s}
+.access-choice:hover{transform:translateY(-1px);box-shadow:0 5px 16px #38204f14}
+.access-choice-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:10px;font-size:20px;font-weight:800}
+.access-choice>span:nth-child(2){flex:1;min-width:0}
+.access-choice strong,.access-choice small{display:block}
+.access-choice strong{font-size:14px}
+.access-choice small{margin-top:4px;font-size:11px;line-height:1.4;font-weight:500;opacity:.78}
+.access-choice-arrow{font-size:20px;font-weight:800}
+.scorekeeper-choice{background:#4b2d68;border-color:#4b2d68;color:#fff}
+.scorekeeper-choice .access-choice-icon{background:#62447c;color:#f5d45e}
+.viewer-choice{background:#fffaf0;border-color:#ead9a6;color:#38204f}
+.viewer-choice .access-choice-icon{background:#f5e8b9;color:#624b16}
+.viewer-code-field{margin:17px 0 9px}
+.viewer-code-field label{font-size:9px}
+.viewer-code-field input{margin-top:6px}
+.access-mode-note{margin:16px 0 0;text-align:center;color:#929ba8;font-size:10px}
+@media(max-width:520px){.access-mode-card{padding:22px 18px;border-radius:16px}.access-choice{padding:13px 11px;gap:10px}.access-choice-icon{flex-basis:34px;height:34px}}
