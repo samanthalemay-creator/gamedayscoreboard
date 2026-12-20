@@ -234,8 +234,11 @@ async function connectSavedGame(){
  $("gameCode").value=state.activeGameCode;
  if(selectedAccessMode==="viewOnly")$("viewerCode").value=state.activeGameCode;
  setConnection("Reconnecting · "+state.activeGameCode);
- try{await joinSharedGame();}
- finally{autoReconnectStarted=false;}
+ try{
+   const connected=await joinSharedGame();
+   if(!connected&&selectedAccessMode==="viewOnly")$("accessModePrompt").classList.remove("hidden");
+   return connected;
+ }finally{autoReconnectStarted=false;}
 }
 onAuthStateChanged(auth,user=>{
  currentUser=user;
