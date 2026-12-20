@@ -13,7 +13,7 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
-let currentUser = null, viewOnly = false, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false, autoReconnectStarted = false;
+let currentUser = null, viewOnly = false, roomRef = null, seasonRef = null, unsubscribeRoom = null, unsubscribeSeason = null, applyingRemote = false, startFreshGame = false, editingSetup = false, autoReconnectStarted = false, accessChoiceMade = false, selectedAccessMode = "";
 const $ = (id) => document.getElementById(id);
 const state = { sport:"soccer", activeGameCode:"", seasonName:"Spring Soccer", seasonRoster:[], seasonStats:{}, myTeamSide:"home", home:"Home Team", away:"Away Team", scores:{home:0,away:0}, period:1, periodCount:2, elapsed:0, running:false, clockStartedAt:null, roster:[], events:[], history:[], finished:false, finishedAt:0 };
 let tick = null, seasonNameEdited = false, seasonTeamNameEdited = false, expandedHistoryIndex = -1;
@@ -133,6 +133,46 @@ async function joinSharedGame(){
    return true;
  }catch(e){roomRef=null;setConnection("Connection failed · "+raw);toast("Could not connect: "+e.message);return false;}
 }
+$("chooseScorekeeper").addEventListener("click",async()=>{
+ selectedAccessMode="scorekeeper";
+ accessChoiceMade=true;
+ $("accessModePrompt").classList.add("hidden");
+ if(auth.currentUser&&auth.currentUser.isAnonymous){
+   try{await signOut(auth);}catch(e){toast("Could not switch modes: "+e.message);}
+   return;
+ }
+ viewOnly=false;
+ applyViewOnlyUI();
+ if(auth.currentUser){
+   $("authStatus").textContent="Signed in as "+auth.currentUser.email;
+   if(state.activeGameCode)connectSavedGame();
+ }else{
+   $("authPanel").scrollIntoView({behavior:"smooth",block:"center"});
+   $("email").focus();
+ }
+});
+$("chooseViewOnly").addEventListener("click",async()=>{
+ const code=$("accessViewerCode").value.trim().toUpperCase().replace(/\s+/g,"");
+ if(code.length<6){toast("Enter the shared game code.");$("accessViewerCode").focus();return;}
+ selectedAccessMode="viewOnly";
+ accessChoiceMade=true;
+ state.activeGameCode=code;
+ $("gameCode").value=code;
+ $("viewerCode").value=code;
+ $("accessModePrompt").classList.add("hidden");
+ try{
+   if(auth.currentUser&&!auth.currentUser.isAnonymous)await signOut(auth);
+   if(!auth.currentUser)await signInAnonymously(auth);
+   else{
+     viewOnly=true;
+     applyViewOnlyUI();
+     await connectSavedGame();
+   }
+ }catch(e){
+   toast("Could not open View Only: "+e.message);
+   $("accessModePrompt").classList.remove("hidden");
+ }
+});
 $("exitViewOnly").addEventListener("click",async()=>{
  if(!viewOnly)return;
  if(unsubscribeRoom)unsubscribeRoom();
@@ -188,38 +228,42 @@ $("createAccount").addEventListener("click",async()=>{
  catch(e){toast(e.message);}
 });
 $("signOut").addEventListener("click",async()=>{if(unsubscribeRoom)unsubscribeRoom();if(unsubscribeSeason)unsubscribeSeason();unsubscribeRoom=null;unsubscribeSeason=null;roomRef=null;seasonRef=null;await signOut(auth);setConnection("Signed out");});
+async function connectSavedGame(){
+ if(!state.activeGameCode||autoReconnectStarted)return;
+ autoReconnectStarted=true;
+ $("gameCode").value=state.activeGameCode;
+ if(selectedAccessMode==="viewOnly")$("viewerCode").value=state.activeGameCode;
+ setConnection("Reconnecting · "+state.activeGameCode);
+ try{await joinSharedGame();}
+ finally{autoReconnectStarted=false;}
+}
 onAuthStateChanged(auth,user=>{
  currentUser=user;
- viewOnly=!!(user&&user.isAnonymous);
+ viewOnly=!!(user&&user.isAnonymous&&selectedAccessMode==="viewOnly");
  applyViewOnlyUI();
  const authPanel=$("authPanel"), setupPanel=$("setupPanel");
  if(user&&!viewOnly){
-   // Keep sign-in controls below season settings once the family is signed in.
    if(setupPanel.nextElementSibling!==authPanel)setupPanel.insertAdjacentElement("afterend",authPanel);
-   // Never leave a successfully used password visible in the sign-in form.
    $("password").value="";
    $("password").type="password";
    $("togglePassword").textContent="Show";
    $("togglePassword").setAttribute("aria-pressed","false");
    $("togglePassword").setAttribute("aria-label","Show password");
  }else{
-   // Unsigned users need account access before they reach season setup.
    if(authPanel.nextElementSibling!==setupPanel)setupPanel.parentNode.insertBefore(authPanel,setupPanel);
  }
- $("authStatus").textContent=user?(viewOnly?"Watching as a guest · View Only":"Signed in as "+user.email):"Sign in or create an account to share games";
+ $("authStatus").textContent=user?(viewOnly?"Watching as a guest · View Only":(user.isAnonymous?"Choose a mode to continue":"Signed in as "+user.email)):"Sign in or create an account to share games";
  $("signOut").classList.toggle("hidden",!user||viewOnly);
  $("signIn").classList.toggle("hidden",!!user);
  $("createAccount").classList.toggle("hidden",!!user);
  $("forgotPassword").classList.toggle("hidden",!!user);
- if(user){
-   if(state.activeGameCode && !autoReconnectStarted){
-     autoReconnectStarted=true;
-     $("gameCode").value=state.activeGameCode;
-     setConnection("Reconnecting · "+state.activeGameCode);
-     joinSharedGame().finally(()=>{autoReconnectStarted=false;});
-   }else if(!roomRef){setConnection("Signed in · not connected");}
- }else{
-   setConnection("Sign in or choose View Only");
+ const correctMode=user&&((selectedAccessMode==="viewOnly"&&user.isAnonymous)||(selectedAccessMode==="scorekeeper"&&!user.isAnonymous));
+ if(accessChoiceMade&&correctMode&&state.activeGameCode){
+   if(!roomRef&&!autoReconnectStarted)connectSavedGame();
+ }else if(user&&!roomRef){
+   setConnection(accessChoiceMade?"Signed in · not connected":"Choose how to use the scoreboard");
+ }else if(!user){
+   setConnection("Choose how to use the scoreboard");
    if(unsubscribeRoom)unsubscribeRoom();
    if(unsubscribeSeason)unsubscribeSeason();
    unsubscribeRoom=null;unsubscribeSeason=null;roomRef=null;seasonRef=null;
@@ -397,4 +441,5 @@ $("finishGame").addEventListener("click",()=>{
 });
 $("newGame").addEventListener("click",()=>{if(!confirm("Start a new game? The current scoreboard will reset, but season goals and game history will stay."))return;stopClock();state.scores={home:0,away:0};state.period=1;state.elapsed=0;state.clockStartedAt=null;state.events=[];state.finished=false;state.finishedAt=0;render();save();toast("New game ready. Update the team names on the scoreboard.");});
 try{const saved=JSON.parse(localStorage.getItem(storeKey)||"null");if(saved){Object.assign(state,saved);if(!state.activeGameCode)state.activeGameCode="";if(state.activeGameCode)$("gameCode").value=state.activeGameCode;if(typeof saved.elapsed!=="number")state.elapsed=0;$("periodCount").value=state.periodCount;$("seasonName").value=state.seasonName;$("seasonTeamName").value=state.seasonTeamName||"West Ham";if(state.events||state.scores.home||state.scores.away){$("setupPanel").classList.add("hidden");$("scoreboardPanel").classList.remove("hidden");}render();}}catch(e){console.warn("Could not restore saved game",e);}
+$("accessViewerCode").value=state.activeGameCode||$("gameCode").value||WEST_HAM_2026_CODE;
 if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
