@@ -92,6 +92,23 @@
 
     <footer>BUILT FOR THE SIDELINES <span>•</span> GAME DAY, MADE SIMPLE</footer>
   </main>
+  <div class="access-mode-overlay" id="accessModePrompt" role="dialog" aria-modal="true" aria-labelledby="accessModeTitle">
+    <div class="access-mode-card">
+      <p class="eyebrow">GAMEDAY SCOREBOARD</p>
+      <h2 id="accessModeTitle">How would you like to use the scoreboard?</h2>
+      <button class="access-choice scorekeeper-choice" id="chooseScorekeeper" type="button">
+        <span class="access-choice-icon">✎</span><span><strong>Scorekeeper</strong><small>Sign in to manage scores, goals, and season information.</small></span><span class="access-choice-arrow">→</span>
+      </button>
+      <div class="viewer-code-field">
+        <label for="accessViewerCode">SHARED GAME CODE</label>
+        <input id="accessViewerCode" maxlength="24" value="WESTHAM2026" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="access-choice viewer-choice" id="chooseViewOnly" type="button">
+        <span class="access-choice-icon">◉</span><span><strong>View Only</strong><small>Watch the live scoreboard, clock, player stats, and history.</small></span><span class="access-choice-arrow">→</span>
+      </button>
+      <p class="access-mode-note">You’ll choose again each time you reload the scoreboard.</p>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./app.js"></script>
 </body>
